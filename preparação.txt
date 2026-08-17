@@ -1,0 +1,41 @@
+========================================================
+  PREPARAÇÃO DO AMBIENTE - AnimeLink-san
+========================================================
+
+Para compilar e rodar o projeto Android AnimeLink-san,
+você precisa instalar os seguintes programas:
+
+--------------------------------------------------------
+1. JDK 17 (Java Development Kit)
+--------------------------------------------------------
+- Download: https://adoptium.net/temurin/releases/?version=17
+- Versão: Latest Release → Windows x64 → .msi
+- Instalar com a opção "Set JAVA_HOME variable" marcada
+- Necessário para compilar o código Kotlin/Java do projeto
+
+--------------------------------------------------------
+2. Android Studio
+--------------------------------------------------------
+- Download: https://developer.android.com/studio
+- Instalação: escolha "Standard" durante o setup
+- O Android Studio baixa o Android SDK automaticamente
+- Precisa ter o SDK com API 35 (Android 15) instalado
+- Abra o Android Studio uma vez após instalar para finalizar config
+
+--------------------------------------------------------
+APÓS INSTALAR OS DOIS:
+--------------------------------------------------------
+1. Me avise que vou criar os arquivos de config:
+   - local.properties (caminho do Android SDK)
+   - apikey.properties (chaves de API placeholder)
+
+2. Build do projeto:
+   - Opção A: Abrir no Android Studio → File → Open → pasta do projeto
+   - Opção B: Rodar no terminal: gradlew.bat assembleDebug
+
+3. APK de debug será gerado em:
+   app/build/outputs/apk/debug/app-debug.apk
+
+========================================================
+  IMPORTANTE: JDK 17 + Android Studio são OBRIGATÓRIOS
+========================================================
