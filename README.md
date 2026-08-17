@@ -6,6 +6,15 @@
 
 <br>
 
+## Sobre este Fork
+
+Este projeto é uma **cópia modificada** do [AL-chan](https://github.com/zend10/AL-chan), criada com o objetivo de testar e desenvolver novas funcionalidades:
+
+- **Tradução do app** — Adicionar suporte a língua portuguesa (PT-BR) no aplicativo.
+- **Sincronização com MAL e Kitsu** — Integrar o app com [MyAnimeList](https://myanimelist.net/) e [Kitsu](https://kitsu.io/) para sincronizar suas listas entre plataformas.
+
+Este fork é apenas um ambiente de teste e desenvolvimento. Todas as funcionalidades originais do AL-chan são mantidas.
+
 ## Links
 <a href='https://play.google.com/store/apps/details?id=com.zen.alchan&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="20%" ></a>
 <a href='https://zend10.github.io/AL-chan/'><img alt='More info on Official Site' src='https://raw.githubusercontent.com/zend10/AL-chan/master/docs/images/site-badge.png' width="20%" ></a> <a href='https://twitter.com/alchan_app'><img alt='Latest news on Twitter' src='https://raw.githubusercontent.com/zend10/AL-chan/master/docs/images/twitter-badge.png' width="20%" ></a>
@@ -34,12 +43,3 @@
 - Aguarde minha confirmação. Só comece a trabalhar depois que eu aprovar, para o bem de ambos.
 - Faça uma branch a partir de `master`.
 - Por exemplo, assumindo que a versão mais recente é `v2.0.0`, direcione seu Pull Request para `version/2.1.0`. Consulte a página de Releases para encontrar a versão mais recente.
-
-## Sobre este Fork
-
-Este projeto é uma **cópia modificada** do [AL-chan](https://github.com/zend10/AL-chan), criada com o objetivo de testar e desenvolver novas funcionalidades:
-
-- **Tradução do app** — Adicionar suporte a língua portuguesa (PT-BR) no aplicativo.
-- **Sincronização com MAL e Kitsu** — Integrar o app com [MyAnimeList](https://myanimelist.net/) e [Kitsu](https://kitsu.io/) para sincronizar suas listas entre plataformas.
-
-Este fork é apenas um ambiente de teste e desenvolvimento. Todas as funcionalidades originais do AL-chan são mantidas.
