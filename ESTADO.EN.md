@@ -1,7 +1,8 @@
 # PROJECT STATE
 
 > Updated: 2026-12-06
-> Active MK: **Beta MK0** (translation + site)
+> Active MK: **Base MK1** (Android environment)
+> Beta MK0: **FROZEN** (tag `mk0-beta`, read-only)
 
 ---
 
@@ -58,8 +59,11 @@ Setup guide: `versionamentos\Beta MK0\preparação.txt`
 
 ---
 
-## Immediate pending items (Beta MK0)
+## Immediate pending items (Base MK1)
 
-1. Overall translation review by the user (automatic validation already
-   OK: XML, 539 strings, placeholders, CDATA)
-2. Freeze Beta MK0 (tag `mk0-beta`) — see `PLANO.md`
+1. Install JDK 17 + Android Studio/SDK 35
+   (guide: `versionamentos\Beta MK0\preparação.txt`)
+2. Create `local.properties` and `apikey.properties`
+3. First `gradlew.bat assembleDebug` (with `values-pt/` already in place)
+
+Spot-checking the translation can be done via tag `mk0-beta`.

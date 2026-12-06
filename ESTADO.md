@@ -1,7 +1,8 @@
 # ESTADO DO PROJETO
 
 > Atualizado em: 2026-12-06
-> MK ativa: **Beta MK0** (tradução + site)
+> MK ativa: **Base MK1** (ambiente Android)
+> Beta MK0: **CONGELADA** (tag `mk0-beta`, somente leitura)
 
 ---
 
@@ -60,8 +61,11 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 ---
 
-## Pendências imediatas (Beta MK0)
+## Pendências imediatas (Base MK1)
 
-1. Revisão geral da tradução pelo usuário (validação automática já OK:
-   XML, 539 strings, placeholders, CDATA)
-2. Congelar Beta MK0 (tag `mk0-beta`) — ver `PLANO.md`
+1. Instalar JDK 17 + Android Studio/SDK 35
+   (guia: `versionamentos\Beta MK0\preparação.txt`)
+2. Criar `local.properties` e `apikey.properties`
+3. Primeiro `gradlew.bat assembleDebug` (com `values-pt/` já pronto)
+
+Revisão pontual da tradução pode ser consultada na tag `mk0-beta`.

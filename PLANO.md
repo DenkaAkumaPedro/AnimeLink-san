@@ -5,7 +5,7 @@
 
 ---
 
-## 🟡 Beta MK0 — Tradução + Site (atual)
+## 🟢 Beta MK0 — Tradução + Site (CONGELADO 2026-12-06, tag `mk0-beta`)
 
 - [x] Fork do AL-chan criado (base v2.1.3)
 - [x] README traduzido para PT-BR
@@ -22,14 +22,15 @@
 - [x] Tema claro/escuro
 - [x] i18n do site — todas as chaves usadas presentes no
       `i18n/pt-BR.json` (verificado automaticamente)
-- [ ] Revisão geral da tradução pelo usuário (validação automática OK)
-- [ ] **Congelar Beta MK0**: `ESTADO.md`/`PLANO.md` atualizados → tag
-      `mk0-beta` → copiar para `versionamentos\Base MK1\` (incluindo
-      `apikey.properties` e `local.properties` quando existirem)
+- [x] Revisão geral da tradução pelo usuário — adiada (validação
+      automática OK; correções podem ser feitas em consulta à tag)
+- [x] **Congelar Beta MK0**: `ESTADO.md`/`PLANO.md` atualizados → tag
+      `mk0-beta` → copiado para `versionamentos\Base MK1\` (sem
+      `apikey.properties`/`local.properties` — ainda não existem)
 
 ---
 
-## ⚪ Base MK1 — Ambiente Android + APK (adiado)
+## 🔵 Base MK1 — Ambiente Android + APK (ativa)
 
 - Instalar JDK 17 + Android Studio/SDK 35
       (guia: `versionamentos\Beta MK0\preparação.txt`)

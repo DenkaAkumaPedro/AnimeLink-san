@@ -5,7 +5,7 @@
 
 ---
 
-## 🟡 Beta MK0 — Translation + Site (current)
+## 🟢 Beta MK0 — Translation + Site (FROZEN 2026-12-06, tag `mk0-beta`)
 
 - [x] AL-chan fork created (base v2.1.3)
 - [x] README translated to PT-BR
@@ -22,14 +22,15 @@
 - [x] Light/dark theme
 - [x] Site i18n — all keys used by the site present in
       `i18n/pt-BR.json` (verified automatically)
-- [ ] Overall translation review by the user (automatic validation OK)
-- [ ] **Freeze Beta MK0**: `ESTADO.md`/`PLANO.md` updated → tag
-      `mk0-beta` → copy to `versionamentos\Base MK1\` (including
-      `apikey.properties` and `local.properties` when they exist)
+- [x] Overall translation review by the user — deferred (automatic
+      validation OK; fixes can be made referencing the tag)
+- [x] **Freeze Beta MK0**: `ESTADO.md`/`PLANO.md` updated → tag
+      `mk0-beta` → copied to `versionamentos\Base MK1\` (no
+      `apikey.properties`/`local.properties` — they don't exist yet)
 
 ---
 
-## ⚪ Base MK1 — Android environment + APK (deferred)
+## 🔵 Base MK1 — Android environment + APK (active)
 
 - Install JDK 17 + Android Studio/SDK 35
       (guide: `versionamentos\Beta MK0\preparação.txt`)
