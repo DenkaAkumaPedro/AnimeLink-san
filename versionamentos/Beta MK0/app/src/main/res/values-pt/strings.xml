@@ -8,7 +8,7 @@
     <string name="hello_blank_fragment">Olá, fragmento em branco</string>
     <string name="what_are_you_looking_for">O que você procura?</string>
     <string name="hello">Olá!</string>
-    <string name="seasonal">Sazonal</string>
+    <string name="seasonal">Temporada</string>
     <string name="explore">Explorar</string>
     <string name="reviews">Resenhas</string>
     <string name="calendar">Calendário</string>
@@ -21,7 +21,7 @@
     <string name="back">Voltar</string>
     <string name="important_to_know">Importante saber</string>
     <string name="you_ll_be_redirected_to_anilist_co_to_login_register_make_sure_the_url_is_anilist_co_before_entering_your_email_and_password">Você será redirecionado para anilist.co para login/registro. Certifique-se de que a URL é anilist.co antes de digitar seu e-mail e senha.</string>
-    <string name="login">Entrar</string>
+    <string name="login">Login</string>
     <string name="login_as_guest">Entrar como convidado</string>
     <string name="register">Cadastrar</string>
     <string name="please_wait">Aguarde</string>
