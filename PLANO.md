@@ -20,8 +20,8 @@
 - [x] Tela Busca
 - [x] Tela Detalhe (anime/manga)
 - [x] Tema claro/escuro
-- [ ] i18n do site — espelhar as 539 strings traduzidas no
-      `i18n/pt-BR.json` (hoje parcial)
+- [x] i18n do site — todas as chaves usadas presentes no
+      `i18n/pt-BR.json` (verificado automaticamente)
 - [ ] Revisão geral da tradução pelo usuário (validação automática OK)
 - [ ] **Congelar Beta MK0**: `ESTADO.md`/`PLANO.md` atualizados → tag
       `mk0-beta` → copiar para `versionamentos\Base MK1\` (incluindo

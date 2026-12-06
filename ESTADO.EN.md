@@ -30,17 +30,16 @@ AniList client), created to test and develop new features:
 | 2026-12-02 | Project moved to `versionamentos\Beta MK0\` |
 | 2026-12-02 | `readmeOriginal.md` renamed to `README.EN.md` |
 | 2026-12-06 | Plan reoriented — Beta MK0 is now Translation + Site |
+| 2026-12-06 | PT-BR translation complete — `values-pt/strings.xml` 539/539 (8 batches) |
+| 2026-12-06 | Vite+React site created — Home, Search, Detail, light/dark theme |
 
 ---
 
-## What has NOT been done (no fork code written)
+## What has NOT been done
 
-- **PT-BR translation**: there is no `values-pt/` folder in
-  `app/src/main/res/` — no translated strings
-- **Site**: the folder `versionamentos\Beta MK0\site\` does not exist —
-  no site files created
 - **MAL/Kitsu sync**: no myanimelist/kitsu references in the code
-- No code modifications relative to the upstream
+- No Kotlin/XML code modifications relative to upstream
+  (only the new `values-pt/`)
 
 ---
 
@@ -61,8 +60,6 @@ Setup guide: `versionamentos\Beta MK0\preparação.txt`
 
 ## Immediate pending items (Beta MK0)
 
-1. Translation Batch 1 (`values-pt/strings.xml`) — pilot, with user
-   review before batches 2–8
-2. Vite+React site scaffold + Home screen
-3. Translation batches 2–8 + Search and Detail screens + light/dark theme
-4. Freeze Beta MK0 (tag `mk0-beta`) — see `PLANO.md`
+1. Overall translation review by the user (automatic validation already
+   OK: XML, 539 strings, placeholders, CDATA)
+2. Freeze Beta MK0 (tag `mk0-beta`) — see `PLANO.md`

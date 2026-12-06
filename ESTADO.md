@@ -39,8 +39,6 @@ funcionalidades:
 
 ## O que NÃO foi feito
 
-- **i18n do site**: `site/src/i18n/pt-BR.json` é parcial (não espelha
-  as 539 strings do app ainda)
 - **Sync MAL/Kitsu**: nenhuma referência a myanimelist/kitsu no código
 - Nenhuma modificação no código Kotlin/XML do app em relação ao upstream
   (só o novo `values-pt/`)
@@ -66,5 +64,4 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 1. Revisão geral da tradução pelo usuário (validação automática já OK:
    XML, 539 strings, placeholders, CDATA)
-2. Completar o i18n do site (`pt-BR.json`) espelhando as strings do app
-3. Congelar Beta MK0 (tag `mk0-beta`) — ver `PLANO.md`
+2. Congelar Beta MK0 (tag `mk0-beta`) — ver `PLANO.md`

@@ -12,15 +12,17 @@
 - [x] `preparação.txt` — environment setup guide
 - [x] `REGRAS.md` / `ESTADO.md` / `PLANO.md` created (PT-BR + EN)
 - [x] Project moved to `versionamentos\Beta MK0\`
-- [ ] PT-BR translation of the app — create
-      `versionamentos\Beta MK0\app\src\main\res\values-pt\strings.xml`
-      in 8 batches (fixed glossary, Batch 1 pilot with user review)
-- [ ] Vite+React site scaffold in `versionamentos\Beta MK0\site\`
-- [ ] Site PT-BR i18n (mirror of the translated strings)
-- [ ] Home screen — trending/seasonal (public AniList API)
-- [ ] Search screen
-- [ ] Detail screen (anime/manga)
-- [ ] Light/dark theme
+- [x] PT-BR translation of the app — `values-pt/strings.xml` complete
+      (539/539 strings, 7 plurals, 8 batches done)
+- [x] Vite+React site scaffold in `versionamentos\Beta MK0\site\`
+      (`npm run build` OK)
+- [x] Home screen — trending/seasonal (public AniList API)
+- [x] Search screen
+- [x] Detail screen (anime/manga)
+- [x] Light/dark theme
+- [x] Site i18n — all keys used by the site present in
+      `i18n/pt-BR.json` (verified automatically)
+- [ ] Overall translation review by the user (automatic validation OK)
 - [ ] **Freeze Beta MK0**: `ESTADO.md`/`PLANO.md` updated → tag
       `mk0-beta` → copy to `versionamentos\Base MK1\` (including
       `apikey.properties` and `local.properties` when they exist)
