@@ -37,13 +37,15 @@ funcionalidades:
 | 2026-12-06 | Site Vite+React criado — Home, Busca, Detalhe, tema claro/escuro |
 | 2026-12-06 | Beta MK0 congelado (tag `mk0-beta`) + Base MK1 criada |
 | 2026-12-06 | Plano da sincronização AniList/MAL/Kitsu definido (6 etapas) |
+| 2026-12-06 | Sync implementado — etapas 0–6 + tela Sync, build OK |
 
 ---
 
 ## O que NÃO foi feito
 
-- **Sync AniList/MAL/Kitsu**: etapas 1–6 ainda não implementadas
-  (plano aprovado, docs em `site/docs/SINCRONIZACAO.md`)
+- **Sync AniList/MAL/Kitsu**: código das etapas 0–6 pronto, mas
+  **ainda não testado com contas reais** (falta `VITE_MAL_CLIENT_ID`
+  no `.env` e teste manual do usuário)
 - Nenhuma modificação no código Kotlin/XML do app em relação ao upstream
   (só o novo `values-pt/`)
 
@@ -66,14 +68,12 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 ## Pendências imediatas (Base MK1)
 
-### Sincronização (em andamento — prioridade)
+### Sincronização (etapas 0–6 concluídas — falta teste real)
 
-1. Etapa 0: docs da sync (PLANO/ESTADO + `SINCRONIZACAO.md`)
-2. Etapas 1–3: providers AniList, MAL, Kitsu
-3. Etapa 4: comparação + mapeamento de IDs
-4. Etapa 5: XML de importação (formato MAL)
-5. Etapa 6: relatório de não igualáveis
-6. Tela Sync + i18n + build
+1. Usuário criar `.env` com `VITE_MAL_CLIENT_ID`
+   (guia: `site/.env.example`)
+2. Testar com contas públicas reais nos 3 sites
+3. Corrigir bugs que aparecerem no teste
 
 ### Ambiente Android (adiado)
 

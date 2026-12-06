@@ -38,21 +38,22 @@
 > Escopo: animes + mangás · só listas públicas (username) · sem backend
 > Código: `versionamentos\Base MK1\site\src\sync\`
 
-- [ ] **Etapa 0** — Docs: PLANO/ESTADO + arquitetura da sync (PT+EN)
-- [ ] **Etapa 1** — Export da lista do AniList (GraphQL público,
+- [x] **Etapa 0** — Docs: PLANO/ESTADO + arquitetura da sync (PT+EN)
+- [x] **Etapa 1** — Export da lista do AniList (GraphQL público,
       `MediaListCollection`) → esquema comum
-- [ ] **Etapa 2** — Export da lista do MAL (REST + `X-MAL-CLIENT-ID`,
+- [x] **Etapa 2** — Export da lista do MAL (REST + `X-MAL-CLIENT-ID`,
       listas públicas)
-- [ ] **Etapa 3** — Export da lista do Kitsu (JSON:API público,
+- [x] **Etapa 3** — Export da lista do Kitsu (JSON:API público,
       `library-entries`)
-- [ ] **Etapa 4** — Motor de comparação + mapeamento de IDs
+- [x] **Etapa 4** — Motor de comparação + mapeamento de IDs
       (`idMal` → Kitsu `/mappings` → bundle `anime-lists`)
-- [ ] **Etapa 5** — Geração de arquivos XML formato MAL
+- [x] **Etapa 5** — Geração de arquivos XML formato MAL
       (`animelink-anime.xml` / `animelink-manga.xml`) para importar em
       MAL, AniList e Kitsu + `diff.csv`
-- [ ] **Etapa 6** — Relatório de itens não igualáveis com motivo
+- [x] **Etapa 6** — Relatório de itens não igualáveis com motivo
       (`NO_MAPPING`, `NOT_ON_TARGET`, `STATUS_UNREPRESENTABLE`, …)
-- [ ] Tela Sync na UI + i18n PT-BR + `npm run build` OK
+- [x] Tela Sync na UI + i18n PT-BR + `npm run build` OK
+- [ ] Teste com contas reais (usuário) + `VITE_MAL_CLIENT_ID` no `.env`
 
 ### ⚪ Ambiente Android (adiado)
 

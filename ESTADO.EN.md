@@ -35,13 +35,15 @@ AniList client), created to test and develop new features:
 | 2026-12-06 | Vite+React site created — Home, Search, Detail, light/dark theme |
 | 2026-12-06 | Beta MK0 frozen (tag `mk0-beta`) + Base MK1 created |
 | 2026-12-06 | AniList/MAL/Kitsu sync plan defined (6 stages) |
+| 2026-12-06 | Sync implemented — stages 0–6 + Sync screen, build OK |
 
 ---
 
 ## What has NOT been done
 
-- **AniList/MAL/Kitsu sync**: stages 1–6 not implemented yet
-  (plan approved, docs in `site/docs/SINCRONIZACAO.EN.md`)
+- **AniList/MAL/Kitsu sync**: stages 0–6 code ready, but
+  **not yet tested with real accounts** (missing `VITE_MAL_CLIENT_ID`
+  in `.env` and manual user test)
 - No Kotlin/XML code modifications relative to upstream
   (only the new `values-pt/`)
 
@@ -64,14 +66,12 @@ Setup guide: `versionamentos\Beta MK0\preparação.txt`
 
 ## Immediate pending items (Base MK1)
 
-### Sync (in progress — priority)
+### Sync (stages 0–6 done — real test pending)
 
-1. Stage 0: sync docs (PLANO/ESTADO + `SINCRONIZACAO.EN.md`)
-2. Stages 1–3: AniList, MAL, Kitsu providers
-3. Stage 4: comparison + ID mapping
-4. Stage 5: import XML (MAL format)
-5. Stage 6: non-equalizable report
-6. Sync screen + i18n + build
+1. User creates `.env` with `VITE_MAL_CLIENT_ID`
+   (guide: `site/.env.example`)
+2. Test with real public accounts on all 3 sites
+3. Fix any bugs found during testing
 
 ### Android environment (deferred)
 
