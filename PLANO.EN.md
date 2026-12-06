@@ -30,7 +30,31 @@
 
 ---
 
-## 🔵 Base MK1 — Android environment + APK (active)
+## 🔵 Base MK1 — List sync + Android environment (active)
+
+### 🟡 AniList/MAL/Kitsu sync (in progress)
+
+> Architecture doc: `versionamentos\Base MK1\site\docs\SINCRONIZACAO.EN.md`
+> Scope: anime + manga · public lists only (username) · no backend
+> Code: `versionamentos\Base MK1\site\src\sync\`
+
+- [ ] **Stage 0** — Docs: PLANO/ESTADO + sync architecture (PT+EN)
+- [ ] **Stage 1** — Export AniList list (public GraphQL,
+      `MediaListCollection`) → common schema
+- [ ] **Stage 2** — Export MAL list (REST + `X-MAL-CLIENT-ID`,
+      public lists)
+- [ ] **Stage 3** — Export Kitsu list (public JSON:API,
+      `library-entries`)
+- [ ] **Stage 4** — Comparison engine + ID mapping
+      (`idMal` → Kitsu `/mappings` → `anime-lists` bundle)
+- [ ] **Stage 5** — MAL-format XML files
+      (`animelink-anime.xml` / `animelink-manga.xml`) to import into
+      MAL, AniList and Kitsu + `diff.csv`
+- [ ] **Stage 6** — Report of non-equalizable items with reason
+      (`NO_MAPPING`, `NOT_ON_TARGET`, `STATUS_UNREPRESENTABLE`, …)
+- [ ] Sync screen in the UI + PT-BR i18n + `npm run build` OK
+
+### ⚪ Android environment (deferred)
 
 - Install JDK 17 + Android Studio/SDK 35
       (guide: `versionamentos\Beta MK0\preparação.txt`)
@@ -46,8 +70,9 @@
 
 ## ⚪ Modelo MK2 — Expansion
 
-- [ ] MyAnimeList synchronization
-- [ ] Kitsu synchronization
+- [ ] Automatic sync (API writes, no manual file)
+- [ ] Private lists via OAuth
+- [ ] New sites (Anime-Planet, Shikimori…)
 - [ ] (items to be defined)
 
 ---

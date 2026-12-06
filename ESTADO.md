@@ -1,7 +1,7 @@
 # ESTADO DO PROJETO
 
 > Atualizado em: 2026-12-06
-> MK ativa: **Base MK1** (ambiente Android)
+> MK ativa: **Base MK1** (sincronização de listas + ambiente Android)
 > Beta MK0: **CONGELADA** (tag `mk0-beta`, somente leitura)
 
 ---
@@ -35,12 +35,15 @@ funcionalidades:
 | 2026-12-06 | Plano reorientado — Beta MK0 passa a ser Tradução + Site |
 | 2026-12-06 | Tradução PT-BR completa — `values-pt/strings.xml` 539/539 (8 lotes) |
 | 2026-12-06 | Site Vite+React criado — Home, Busca, Detalhe, tema claro/escuro |
+| 2026-12-06 | Beta MK0 congelado (tag `mk0-beta`) + Base MK1 criada |
+| 2026-12-06 | Plano da sincronização AniList/MAL/Kitsu definido (6 etapas) |
 
 ---
 
 ## O que NÃO foi feito
 
-- **Sync MAL/Kitsu**: nenhuma referência a myanimelist/kitsu no código
+- **Sync AniList/MAL/Kitsu**: etapas 1–6 ainda não implementadas
+  (plano aprovado, docs em `site/docs/SINCRONIZACAO.md`)
 - Nenhuma modificação no código Kotlin/XML do app em relação ao upstream
   (só o novo `values-pt/`)
 
@@ -63,9 +66,20 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 ## Pendências imediatas (Base MK1)
 
+### Sincronização (em andamento — prioridade)
+
+1. Etapa 0: docs da sync (PLANO/ESTADO + `SINCRONIZACAO.md`)
+2. Etapas 1–3: providers AniList, MAL, Kitsu
+3. Etapa 4: comparação + mapeamento de IDs
+4. Etapa 5: XML de importação (formato MAL)
+5. Etapa 6: relatório de não igualáveis
+6. Tela Sync + i18n + build
+
+### Ambiente Android (adiado)
+
 1. Instalar JDK 17 + Android Studio/SDK 35
    (guia: `versionamentos\Beta MK0\preparação.txt`)
 2. Criar `local.properties` e `apikey.properties`
-3. Primeiro `gradlew.bat assembleDebug` (com `values-pt/` já pronto)
+3. Primeiro `gradlew.bat assembleDebug`
 
 Revisão pontual da tradução pode ser consultada na tag `mk0-beta`.

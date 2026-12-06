@@ -1,0 +1,206 @@
+# AnimeLink — Sincronização de listas (AniList · MAL · Kitsu)
+
+> Doc de arquitetura · Base MK1 · Atualizado em 2026-12-06
+> Versão EN: `SINCRONIZACAO.EN.md`
+
+---
+
+## 1. O que é
+
+O AnimeLink lê a **lista pública** de um usuário em três sites de
+rastreamento de anime/manga, **compara** as listas mostrando as
+diferenças e **gera arquivos** para igualar as listas nos sites de
+origem. Sem backend: tudo roda no navegador.
+
+| Site | Leitura | Auth | Importação |
+|---|---|---|---|
+| AniList | GraphQL `MediaListCollection(userName)` | nenhuma | aceita XML do MAL |
+| MAL | REST `/v2/users/{user}/animelist` | header `X-MAL-CLIENT-ID` | `import.php` (XML formato MAL) |
+| Kitsu | JSON:API `/library-entries?filter[userId]` | nenhuma | `settings/imports` (XML do MAL) |
+
+**Descoberta central:** o XML no formato de export do MAL é aceito pelos
+3 sites — um gerador único serve para igualar qualquer um.
+
+---
+
+## 2. Escopo
+
+- ✅ Animes **e** mangás
+- ✅ Só **listas públicas** (usuário digita o nome de usuário)
+- ✅ Só **leitura** + **arquivo de importação** (o usuário importa à mão)
+- ❌ Listas privadas / OAuth (futuro)
+- ❌ Escrita direta nas APIs / sync automático (futuro)
+- ❌ Backend (futuro, se necessário)
+
+---
+
+## 3. Estrutura de código
+
+```
+site/src/sync/
+  normalize.js          # esquema comum + status/score → normalizado
+  mapping.js            # IDs entre sites: idMal → Kitsu /mappings → bundle
+  compare.js            # motor de comparação (Etapa 4)
+  report.js             # itens não igualáveis + motivo (Etapa 6)
+  export/
+    malXml.js           # XML formato MAL: anime.xml + manga.xml (Etapa 5)
+    diffCsv.js          # CSV legível das divergências
+  providers/
+    anilist.js          # Etapa 1
+    mal.js              # Etapa 2
+    kitsu.js            # Etapa 3
+site/src/pages/Sync.jsx # tela do fluxo
+```
+
+### Como adicionar um site novo (ex.: Anime-Planet)
+
+1. Criar `providers/<site>.js` exportando
+   `async function fetchList(username, type)` → `[]` de entradas no
+   esquema comum (seção 4)
+2. Registrar o site em `normalize.js` (nome) e em `mapping.js`
+   (chave de ID)
+3. Se o site aceitar XML do MAL na importação: nada mais a fazer na
+   Etapa 5 — só adicionar o link de import na UI
+4. Adicionar chaves i18n em `pt-BR.json`
+
+---
+
+## 4. Esquema comum (entrada normalizada)
+
+```js
+{
+  type: 'anime' | 'manga',
+  ids: { anilist: number|null, mal: number|null, kitsu: number|null },
+  titles: { romaji, english, native, synonyms: [] },
+  status: 'watching' | 'completed' | 'on_hold' | 'dropped'
+        | 'planning' | 'rewatching',
+  progress: number,            // eps assistidos / caps lidos
+  progressVolumes: number|null,
+  score: number|null,          // sempre escala 0–10 (aceita .5)
+  repeat: number|null,
+  startedAt: {y,m,d}|null,
+  finishedAt: {y,m,d}|null,
+  notes: string|null,
+  source: 'anilist'|'mal'|'kitsu'
+}
+```
+
+---
+
+## 5. Tabelas de conversão (fixas)
+
+### Status → normalizado
+
+| Normalizado | AniList | MAL | Kitsu |
+|---|---|---|---|
+| watching | CURRENT | watching | current |
+| completed | COMPLETED | completed | completed |
+| on_hold | PAUSED | on_hold | on_hold |
+| dropped | DROPPED | dropped | dropped |
+| planning | PLANNING | plan_to_watch | planned |
+| rewatching | REPEATING | *(n/a — completed + repeat)* | reconsuming |
+
+### Score → 0–10
+
+| Origem | Conversão |
+|---|---|
+| AniList | `score / 10` (API devolve 0–100) |
+| MAL | direto (0–10) |
+| Kitsu | `ratingTwenty / 2` (2–20 → 1–10) |
+
+### Status normalizado → numérico MAL (para XML)
+
+| Normalizado | MAL my_status |
+|---|---|
+| watching / rewatching | 1 (Watching) |
+| completed | 2 (Completed) |
+| on_hold | 3 (On-Hold) |
+| dropped | 4 (Dropped) |
+| planning | 5 (Plan to Watch) |
+
+---
+
+## 6. Mapeamento de IDs entre sites
+
+Ordem de resolução para cada entrada (`mapping.js`):
+
+1. **AniList → MAL**: campo `idMal` da mídia (grátis, vem na query)
+2. **MAL/AniList → Kitsu**: API pública
+   `GET https://kitsu.io/api/edge/mappings?filter[externalSite]=<site>&filter[externalId]=<id>&include=item`
+   - `externalSite`: `myanimelist/anime`, `myanimelist/manga`,
+     `anilist/anime`, `anilist/manga`
+3. **Fallback**: bundle estático `anime-lists` (JSON com
+   `mal_id` / `anilist_id` / `kitsu_id`) — baixado 1× e cacheado
+   (localStorage)
+
+Sem ID em comum → entra no relatório da Etapa 6 (`NO_MAPPING`).
+
+---
+
+## 7. Comparação (Etapa 4)
+
+- Âncora: **MAL ID** quando existe; senão AniList; senão Kitsu
+- Categorias de saída:
+  - `onlyIn: { anilist, mal, kitsu }` — presente só em 1 site
+  - `statusDiff` / `progressDiff` / `scoreDiff` — valores por site
+  - `identical` — contagem
+  - `unmapped` — sem ID em comum (→ Etapa 6)
+
+---
+
+## 8. Arquivos de importação (Etapa 5)
+
+Gerados no **formato oficial de export do MAL** (XML):
+
+- `animelink-anime.xml` — anime
+- `animelink-manga.xml` — manga
+
+Onde importar:
+
+| Site | Onde |
+|---|---|
+| MAL | https://myanimelist.net/import.php |
+| AniList | Settings → Import → MyAnimeList |
+| Kitsu | https://kitsu.io/settings/imports |
+
+Bônus: `diff.csv` — uma linha por divergência
+(`tipo, id_mal, titulo, campo, anilist, mal, kitsu`) para revisão.
+
+Limitações do import (levam à Etapa 6): import **não remove** entradas
+extras, pode não sobrescrever notas dependendo das opções do site, e
+só carrega entradas com MAL ID.
+
+---
+
+## 9. Motivos de não igualar (Etapa 6)
+
+| Código | Motão | Ação sugerida |
+|---|---|---|
+| `NO_MAPPING` | sem ID em comum entre sites | busca manual no site de destino |
+| `NOT_ON_TARGET` | mídia não existe no site de destino | ignorar |
+| `STATUS_UNREPRESENTABLE` | status sem equivalente | ajustar manual |
+| `SCORE_PRECISION` | perda na conversão de escala | aceitar ou ajustar |
+| `PRIVATE_HIDDEN` | entrada privada/oculta não lida | tornar pública ou ignorar |
+| `NO_DELETE_VIA_IMPORT` | import só adiciona/atualiza | excluir manual no site |
+| `PROGRESS_CAP` | progresso > nº de episódios conhecidos | corrigir manual |
+
+---
+
+## 10. Configuração
+
+| Variável | Onde | Obrigatória |
+|---|---|---|
+| `VITE_MAL_CLIENT_ID` | `site/.env` | sim (para Etapa 2) |
+
+Registrar client_id: https://myanimelist.net/apiconfig (gratuito).
+O client_id do MAL é informação pública (não é segredo).
+
+---
+
+## 11. Referências de API
+
+- AniList: https://docs.anilist.co/guide/graphql/queries/media-list
+- MAL: https://myanimelist.net/apiconfig/references/api/v2
+- Kitsu: https://kitsu.docs.apiary.io/ · mappings:
+  `GET /api/edge/mappings`
+- Formato XML MAL: export em https://myanimelist.net/panel.php?go=export
