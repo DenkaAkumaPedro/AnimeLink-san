@@ -1,41 +1,47 @@
 # PROJECT PLAN
 
-> Updated: 2026-12-02
+> Updated: 2026-12-06
 > Rules: see `REGRAS.md` · Current state: see `ESTADO.md`
 
 ---
 
-## Current stage — Beta MK0: Preparation
+## 🟡 Beta MK0 — Translation + Site (current)
 
 - [x] AL-chan fork created (base v2.1.3)
 - [x] README translated to PT-BR
 - [x] `preparação.txt` — environment setup guide
 - [x] `REGRAS.md` / `ESTADO.md` / `PLANO.md` created (PT-BR + EN)
 - [x] Project moved to `versionamentos\Beta MK0\`
-- [ ] Install JDK 17 (guide: `versionamentos\Beta MK0\preparação.txt`)
-- [ ] Install Android Studio + SDK 35
-- [ ] Create `local.properties` (Android SDK path)
-- [ ] Create `apikey.properties` (`YOUTUBE_API_KEY`, `SPOTIFY_API_KEY` —
-      placeholders work for debug)
-- [ ] First `gradlew.bat assembleDebug` working
-- [ ] **Freeze Beta MK0**: `ESTADO.md`/`PLANO.md` updated → tag `mk0-beta`
-      → copy to `versionamentos\Base MK1\`
+- [ ] PT-BR translation of the app — create
+      `versionamentos\Beta MK0\app\src\main\res\values-pt\strings.xml`
+      in 8 batches (fixed glossary, Batch 1 pilot with user review)
+- [ ] Vite+React site scaffold in `versionamentos\Beta MK0\site\`
+- [ ] Site PT-BR i18n (mirror of the translated strings)
+- [ ] Home screen — trending/seasonal (public AniList API)
+- [ ] Search screen
+- [ ] Detail screen (anime/manga)
+- [ ] Light/dark theme
+- [ ] **Freeze Beta MK0**: `ESTADO.md`/`PLANO.md` updated → tag
+      `mk0-beta` → copy to `versionamentos\Base MK1\` (including
+      `apikey.properties` and `local.properties` when they exist)
 
 ---
 
-## Next stage — Base MK1: First modifications and bug fixes
+## ⚪ Base MK1 — Android environment + APK (deferred)
 
-- [ ] PT-BR translation of the app — create
-      `app/src/main/res/values-pt/` and translate `strings.xml` (572 lines)
-- [ ] Verify/adjust date and number formatting for PT-BR
-- [ ] Bug fixes found during testing
-- [ ] Manual testing of the app on device/emulator
-- [ ] **Freeze Base MK1**: tag `mk1-base` → copy to
+- Install JDK 17 + Android Studio/SDK 35
+      (guide: `versionamentos\Beta MK0\preparação.txt`)
+- Create `local.properties` (Android SDK path)
+- Create `apikey.properties` (`YOUTUBE_API_KEY`, `SPOTIFY_API_KEY` —
+      placeholders work for debug)
+- First `gradlew.bat assembleDebug` (with `values-pt/` already in place)
+- Manual testing on device/emulator + bug fixes
+- **Freeze Base MK1**: tag `mk1-base` → copy to
       `versionamentos\Modelo MK2\`
 
 ---
 
-## Following stage — Modelo MK2: Expansion
+## ⚪ Modelo MK2 — Expansion
 
 - [ ] MyAnimeList synchronization
 - [ ] Kitsu synchronization
@@ -43,7 +49,7 @@
 
 ---
 
-## Future stages — MK3+
+## ⚪ Future stages — MK3+
 
 - [ ] To be defined when the previous ones are frozen
 
@@ -55,4 +61,5 @@
   `REGRAS.md`
 - When freezing: update `ESTADO.md` + `PLANO.md`, git tag, copy to the next
   MK (including `apikey.properties` and `local.properties`)
-- Original project backlog (not the fork): `docs/plan.html`
+- Original project backlog (not the fork):
+  `versionamentos\Beta MK0\docs\plan.html`

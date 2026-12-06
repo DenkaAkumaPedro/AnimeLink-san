@@ -1,41 +1,47 @@
 # PLANO DO PROJETO
 
-> Atualizado em: 2026-12-02
+> Atualizado em: 2026-12-06
 > Regras: ver `REGRAS.md` · Estado atual: ver `ESTADO.md`
 
 ---
 
-## Etapa atual — Beta MK0: Preparação
+## 🟡 Beta MK0 — Tradução + Site (atual)
 
 - [x] Fork do AL-chan criado (base v2.1.3)
 - [x] README traduzido para PT-BR
 - [x] `preparação.txt` — guia de instalação do ambiente
 - [x] `REGRAS.md` / `ESTADO.md` / `PLANO.md` criados (PT-BR + EN)
 - [x] Projeto movido para `versionamentos\Beta MK0\`
-- [ ] Instalar JDK 17 (guia: `versionamentos\Beta MK0\preparação.txt`)
-- [ ] Instalar Android Studio + SDK 35
-- [ ] Criar `local.properties` (caminho do Android SDK)
-- [ ] Criar `apikey.properties` (`YOUTUBE_API_KEY`, `SPOTIFY_API_KEY` —
-      placeholders servem para debug)
-- [ ] Primeiro `gradlew.bat assembleDebug` funcionando
+- [ ] Tradução PT-BR do app — criar
+      `versionamentos\Beta MK0\app\src\main\res\values-pt\strings.xml`
+      em 8 lotes (glossário fixo, Lote 1 piloto com revisão do usuário)
+- [ ] Scaffold do site Vite+React em `versionamentos\Beta MK0\site\`
+- [ ] i18n PT-BR do site (espelho das strings traduzidas)
+- [ ] Tela Home — trending/sazonal (API pública AniList)
+- [ ] Tela Busca
+- [ ] Tela Detalhe (anime/manga)
+- [ ] Tema claro/escuro
 - [ ] **Congelar Beta MK0**: `ESTADO.md`/`PLANO.md` atualizados → tag
-      `mk0-beta` → copiar para `versionamentos\Base MK1\`
+      `mk0-beta` → copiar para `versionamentos\Base MK1\` (incluindo
+      `apikey.properties` e `local.properties` quando existirem)
 
 ---
 
-## Próxima etapa — Base MK1: Primeiras modificações e correções de bugs
+## ⚪ Base MK1 — Ambiente Android + APK (adiado)
 
-- [ ] Tradução PT-BR do app — criar `app/src/main/res/values-pt/` e
-      traduzir `strings.xml` (572 linhas)
-- [ ] Verificar/ajustar formatação de datas e números em PT-BR
-- [ ] Correções de bugs que aparecerem durante os testes
-- [ ] Testes manuais do app instalado no dispositivo/emulador
-- [ ] **Congelar Base MK1**: tag `mk1-base` → copiar para
+- Instalar JDK 17 + Android Studio/SDK 35
+      (guia: `versionamentos\Beta MK0\preparação.txt`)
+- Criar `local.properties` (caminho do Android SDK)
+- Criar `apikey.properties` (`YOUTUBE_API_KEY`, `SPOTIFY_API_KEY` —
+      placeholders servem para debug)
+- Primeiro `gradlew.bat assembleDebug` (com `values-pt/` já pronto)
+- Testes no dispositivo/emulador + correções de bugs
+- **Congelar Base MK1**: tag `mk1-base` → copiar para
       `versionamentos\Modelo MK2\`
 
 ---
 
-## Etapa seguinte — Modelo MK2: Expansão
+## ⚪ Modelo MK2 — Expansão
 
 - [ ] Sincronização com MyAnimeList
 - [ ] Sincronização com Kitsu
@@ -43,7 +49,7 @@
 
 ---
 
-## Etapas futuras — MK3+
+## ⚪ Etapas futuras — MK3+
 
 - [ ] A definir quando as anteriores estiverem congeladas
 
@@ -55,4 +61,5 @@
   `REGRAS.md`
 - Ao congelar: atualizar `ESTADO.md` + `PLANO.md`, tag git, copiar para a
   próxima MK (incluindo `apikey.properties` e `local.properties`)
-- Backlog do projeto original (não do fork): `docs/plan.html`
+- Backlog do projeto original (não do fork):
+  `versionamentos\Beta MK0\docs\plan.html`

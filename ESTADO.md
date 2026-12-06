@@ -1,7 +1,7 @@
 # ESTADO DO PROJETO
 
-> Atualizado em: 2026-12-02
-> MK ativa: **Beta MK0** (preparação)
+> Atualizado em: 2026-12-06
+> MK ativa: **Beta MK0** (tradução + site)
 
 ---
 
@@ -31,6 +31,7 @@ funcionalidades:
 | 2026-12-02 | `ESTADO.md` / `PLANO.md` criados (+ versões EN) |
 | 2026-12-02 | Projeto movido para `versionamentos\Beta MK0\` |
 | 2026-12-02 | `readmeOriginal.md` renomeado para `README.EN.md` |
+| 2026-12-06 | Plano reorientado — Beta MK0 passa a ser Tradução + Site |
 
 ---
 
@@ -38,12 +39,14 @@ funcionalidades:
 
 - **Tradução PT-BR**: não existe nenhuma pasta `values-pt/` em
   `app/src/main/res/` — nenhuma string traduzida
+- **Site**: não existe a pasta `versionamentos\Beta MK0\site\` —
+  nenhum arquivo do site criado
 - **Sync MAL/Kitsu**: nenhuma referência a myanimelist/kitsu no código
 - Nenhuma modificação no código em relação ao upstream
 
 ---
 
-## Ambiente de build — NÃO preparado
+## Ambiente Android — NÃO preparado (adiado para Base MK1)
 
 | Item | Status |
 |---|---|
@@ -54,12 +57,14 @@ funcionalidades:
 | Primeiro `assembleDebug` | ❌ nunca executado |
 
 Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
+(Essa etapa migrou para a Base MK1 — ver `PLANO.md`)
 
 ---
 
-## Pendências imediatas
+## Pendências imediatas (Beta MK0)
 
-1. Instalar JDK 17 + Android Studio/SDK 35 (ver `preparação.txt`)
-2. Criar `local.properties` e `apikey.properties`
-3. Rodar o primeiro `gradlew.bat assembleDebug`
+1. Lote 1 da tradução (`values-pt/strings.xml`) — piloto, com revisão
+   do usuário antes dos lotes 2–8
+2. Scaffold do site Vite+React + tela Home
+3. Lotes 2–8 da tradução + telas Busca e Detalhe + tema claro/escuro
 4. Congelar Beta MK0 (tag `mk0-beta`) — ver `PLANO.md`

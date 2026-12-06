@@ -1,7 +1,7 @@
 # PROJECT STATE
 
-> Updated: 2026-12-02
-> Active MK: **Beta MK0** (preparation)
+> Updated: 2026-12-06
+> Active MK: **Beta MK0** (translation + site)
 
 ---
 
@@ -29,6 +29,7 @@ AniList client), created to test and develop new features:
 | 2026-12-02 | `ESTADO.md` / `PLANO.md` created (+ EN versions) |
 | 2026-12-02 | Project moved to `versionamentos\Beta MK0\` |
 | 2026-12-02 | `readmeOriginal.md` renamed to `README.EN.md` |
+| 2026-12-06 | Plan reoriented — Beta MK0 is now Translation + Site |
 
 ---
 
@@ -36,12 +37,14 @@ AniList client), created to test and develop new features:
 
 - **PT-BR translation**: there is no `values-pt/` folder in
   `app/src/main/res/` — no translated strings
+- **Site**: the folder `versionamentos\Beta MK0\site\` does not exist —
+  no site files created
 - **MAL/Kitsu sync**: no myanimelist/kitsu references in the code
 - No code modifications relative to the upstream
 
 ---
 
-## Build environment — NOT prepared
+## Android environment — NOT prepared (deferred to Base MK1)
 
 | Item | Status |
 |---|---|
@@ -52,12 +55,14 @@ AniList client), created to test and develop new features:
 | First `assembleDebug` | ❌ never run |
 
 Setup guide: `versionamentos\Beta MK0\preparação.txt`
+(This stage moved to Base MK1 — see `PLANO.md`)
 
 ---
 
-## Immediate pending items
+## Immediate pending items (Beta MK0)
 
-1. Install JDK 17 + Android Studio/SDK 35 (see `preparação.txt`)
-2. Create `local.properties` and `apikey.properties`
-3. Run the first `gradlew.bat assembleDebug`
+1. Translation Batch 1 (`values-pt/strings.xml`) — pilot, with user
+   review before batches 2–8
+2. Vite+React site scaffold + Home screen
+3. Translation batches 2–8 + Search and Detail screens + light/dark theme
 4. Freeze Beta MK0 (tag `mk0-beta`) — see `PLANO.md`
