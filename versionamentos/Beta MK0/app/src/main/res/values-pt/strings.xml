@@ -160,7 +160,7 @@
     <string name="days">days</string>
     <string name="week">week</string>
     <string name="weeks">weeks</string>
-    <string name="score">Nota</string>
+    <string name="score">Avaliação</string>
     <string name="title">Título</string>
     <string name="last_updated">Última atualização</string>
     <string name="last_added">Último adicionado</string>
@@ -260,7 +260,7 @@
     <string name="selected_list">Lista selecionada</string>
     <string name="experience">Experiência</string>
     <string name="long_press_to_quick_view_list_detail">Toque e segure para ver rapidamente o detalhe da lista</string>
-    <string name="hide_score_when_not_scored">Ocultar nota quando não pontuada</string>
+    <string name="hide_score_when_not_scored">Ocultar avaliação quando não pontuada</string>
     <string name="show_priority_indicator">Mostrar indicador de prioridade</string>
     <string name="primary_color">Primary Color</string>
     <string name="secondary_color">Secondary Color</string>
