@@ -32,17 +32,18 @@ funcionalidades:
 | 2026-12-02 | Projeto movido para `versionamentos\Beta MK0\` |
 | 2026-12-02 | `readmeOriginal.md` renomeado para `README.EN.md` |
 | 2026-12-06 | Plano reorientado — Beta MK0 passa a ser Tradução + Site |
+| 2026-12-06 | Tradução PT-BR completa — `values-pt/strings.xml` 539/539 (8 lotes) |
+| 2026-12-06 | Site Vite+React criado — Home, Busca, Detalhe, tema claro/escuro |
 
 ---
 
-## O que NÃO foi feito (nenhum código do fork escrito)
+## O que NÃO foi feito
 
-- **Tradução PT-BR**: não existe nenhuma pasta `values-pt/` em
-  `app/src/main/res/` — nenhuma string traduzida
-- **Site**: não existe a pasta `versionamentos\Beta MK0\site\` —
-  nenhum arquivo do site criado
+- **i18n do site**: `site/src/i18n/pt-BR.json` é parcial (não espelha
+  as 539 strings do app ainda)
 - **Sync MAL/Kitsu**: nenhuma referência a myanimelist/kitsu no código
-- Nenhuma modificação no código em relação ao upstream
+- Nenhuma modificação no código Kotlin/XML do app em relação ao upstream
+  (só o novo `values-pt/`)
 
 ---
 
@@ -63,8 +64,7 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 ## Pendências imediatas (Beta MK0)
 
-1. Lote 1 da tradução (`values-pt/strings.xml`) — piloto, com revisão
-   do usuário antes dos lotes 2–8
-2. Scaffold do site Vite+React + tela Home
-3. Lotes 2–8 da tradução + telas Busca e Detalhe + tema claro/escuro
-4. Congelar Beta MK0 (tag `mk0-beta`) — ver `PLANO.md`
+1. Revisão geral da tradução pelo usuário (validação automática já OK:
+   XML, 539 strings, placeholders, CDATA)
+2. Completar o i18n do site (`pt-BR.json`) espelhando as strings do app
+3. Congelar Beta MK0 (tag `mk0-beta`) — ver `PLANO.md`

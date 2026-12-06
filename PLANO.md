@@ -12,15 +12,17 @@
 - [x] `preparação.txt` — guia de instalação do ambiente
 - [x] `REGRAS.md` / `ESTADO.md` / `PLANO.md` criados (PT-BR + EN)
 - [x] Projeto movido para `versionamentos\Beta MK0\`
-- [ ] Tradução PT-BR do app — criar
-      `versionamentos\Beta MK0\app\src\main\res\values-pt\strings.xml`
-      em 8 lotes (glossário fixo, Lote 1 piloto com revisão do usuário)
-- [ ] Scaffold do site Vite+React em `versionamentos\Beta MK0\site\`
-- [ ] i18n PT-BR do site (espelho das strings traduzidas)
-- [ ] Tela Home — trending/sazonal (API pública AniList)
-- [ ] Tela Busca
-- [ ] Tela Detalhe (anime/manga)
-- [ ] Tema claro/escuro
+- [x] Tradução PT-BR do app — `values-pt/strings.xml` completo
+      (539/539 strings, 7 plurals, 8 lotes concluídos)
+- [x] Scaffold do site Vite+React em `versionamentos\Beta MK0\site\`
+      (`npm run build` OK)
+- [x] Tela Home — trending/sazonal (API pública AniList)
+- [x] Tela Busca
+- [x] Tela Detalhe (anime/manga)
+- [x] Tema claro/escuro
+- [ ] i18n do site — espelhar as 539 strings traduzidas no
+      `i18n/pt-BR.json` (hoje parcial)
+- [ ] Revisão geral da tradução pelo usuário (validação automática OK)
 - [ ] **Congelar Beta MK0**: `ESTADO.md`/`PLANO.md` atualizados → tag
       `mk0-beta` → copiar para `versionamentos\Base MK1\` (incluindo
       `apikey.properties` e `local.properties` quando existirem)
