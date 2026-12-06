@@ -3,6 +3,7 @@ import Header from './components/Header'
 import Home from './pages/Home'
 import Search from './pages/Search'
 import MediaDetail from './pages/MediaDetail'
+import Sync from './pages/Sync'
 import { t } from './i18n'
 
 const THEME_KEY = 'anilink-theme'
@@ -49,6 +50,7 @@ export default function App() {
       <main className="main">
         {view === 'home' && <Home onOpen={openMedia} />}
         {view === 'search' && <Search onOpen={openMedia} />}
+        {view === 'sync' && <Sync />}
         {view === 'detail' && (
           <MediaDetail mediaId={mediaId} onBack={() => navigate('home')} />
         )}

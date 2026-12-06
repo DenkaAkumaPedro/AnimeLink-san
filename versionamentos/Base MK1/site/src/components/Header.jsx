@@ -20,6 +20,12 @@ export default function Header({ view, onNavigate, theme, onToggleTheme }) {
         >
           {t('search')}
         </button>
+        <button
+          className={view === 'sync' ? 'active' : ''}
+          onClick={() => onNavigate('sync')}
+        >
+          {t('sync')}
+        </button>
       </nav>
       <button className="theme-toggle" onClick={onToggleTheme} title="Tema">
         {theme === 'dark' ? '☀️' : '🌙'}
