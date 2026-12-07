@@ -70,14 +70,23 @@ export default function Sync() {
           const provider =
             site === 'anilist' ? anilist : site === 'mal' ? mal : kitsu
           const listType = site === 'anilist' ? (type === 'anime' ? 'ANIME' : 'MANGA') : type
-          const entries = await provider.fetchList(user, listType, (n) =>
-            setProgress(
-              t('syncFetchingCount')
-                .replace('{site}', t('site_' + site))
-                .replace('{type}', t(type))
-                .replace('{n}', String(n))
+          let entries
+          try {
+            entries = await provider.fetchList(user, listType, (n) =>
+              setProgress(
+                t('syncFetchingCount')
+                  .replace('{site}', t('site_' + site))
+                  .replace('{type}', t(type))
+                  .replace('{n}', String(n))
+              )
             )
-          )
+          } catch (e) {
+            const msg =
+              e?.message === 'Failed to fetch'
+                ? t('syncNetworkError').replace('{site}', t('site_' + site))
+                : `${t('site_' + site)}: ${e.message}`
+            throw new Error(msg)
+          }
           fetched[site] = fetched[site].concat(entries)
         }
       }

@@ -195,6 +195,21 @@ carries entries that have a MAL ID.
 Register client_id: https://myanimelist.net/apiconfig (free).
 The MAL client_id is public information (not a secret).
 
+### CORS and proxy (MAL)
+
+The MAL API **does not send CORS headers** — the browser blocks direct
+frontend requests (`Failed to fetch`). In **development** Vite solves this
+with a proxy: the browser calls `localhost:5173/mal-api/...` and the Vite
+server forwards to `api.myanimelist.net` (same origin, no CORS).
+
+- `vite.config.js` → `server.proxy['/mal-api']`
+- `providers/mal.js` → `API_URL = '/mal-api/v2'`
+
+In **production** (published site) the Vite proxy does not exist — a
+minimal backend or Cloudflare Worker will be needed to forward MAL
+requests. AniList and Kitsu send `Access-Control-Allow-Origin: *` and
+work directly from the browser without a proxy.
+
 ---
 
 ## 11. API references

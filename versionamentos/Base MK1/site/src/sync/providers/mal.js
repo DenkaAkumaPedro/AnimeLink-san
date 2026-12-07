@@ -4,7 +4,7 @@ import {
   emptyEntry,
 } from '../normalize'
 
-const API_URL = 'https://api.myanimelist.net/v2'
+const API_URL = '/mal-api/v2'
 
 function clientId() {
   return import.meta.env.VITE_MAL_CLIENT_ID || ''
