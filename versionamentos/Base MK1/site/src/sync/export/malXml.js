@@ -1,4 +1,4 @@
-import { toMalStatusNum, dateToIso } from '../normalize'
+import { toMalStatusNum, dateToIso } from '../normalize.js'
 
 function esc(s) {
   return String(s ?? '')

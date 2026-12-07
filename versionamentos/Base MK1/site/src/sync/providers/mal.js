@@ -2,7 +2,7 @@ import {
   fromMalStatus,
   scoreToTen,
   emptyEntry,
-} from '../normalize'
+} from '../normalize.js'
 
 const API_URL = '/mal-api/v2'
 

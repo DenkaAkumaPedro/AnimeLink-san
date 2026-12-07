@@ -3,7 +3,7 @@ import {
   scoreToTen,
   fuzzyToDate,
   emptyEntry,
-} from '../normalize'
+} from '../normalize.js'
 
 const API_URL = 'https://graphql.anilist.co'
 

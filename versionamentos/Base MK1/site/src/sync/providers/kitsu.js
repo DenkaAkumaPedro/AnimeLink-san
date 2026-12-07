@@ -3,7 +3,7 @@ import {
   scoreToTen,
   fuzzyToDate,
   emptyEntry,
-} from '../normalize'
+} from '../normalize.js'
 
 const API_URL = 'https://kitsu.io/api/edge'
 
@@ -46,10 +46,11 @@ function buildIndex(json) {
 
 function toEntry(row, included, type) {
   const a = row.attributes || {}
-  const media = included.get(`${type}:${row.relationships?.[type]?.data?.id}`)
+  const mediaRelId = row.relationships?.[type]?.data?.id
+  const media = included.get(`${type}:${mediaRelId}`)
   const mediaAttrs = media?.attributes || {}
   const entry = emptyEntry(type, 'kitsu')
-  entry.ids.kitsu = Number(row.id)
+  entry.ids.kitsu = mediaRelId != null ? Number(mediaRelId) : null
   const t = mediaAttrs.titles || {}
   entry.titles = {
     romaji: mediaAttrs.canonicalTitle || t.en_jp || t.ja_jp || null,
