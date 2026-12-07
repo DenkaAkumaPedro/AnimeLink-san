@@ -1,6 +1,6 @@
 # PLANO DO PROJETO
 
-> Atualizado em: 2026-12-06
+> Atualizado em: 2026-12-07
 > Regras: ver `REGRAS.md` · Estado atual: ver `ESTADO.md`
 
 ---
@@ -46,16 +46,23 @@
 - [x] **Etapa 3** — Export da lista do Kitsu (JSON:API público,
       `library-entries`)
 - [x] **Etapa 4** — Motor de comparação + mapeamento de IDs
-      (`idMal` → Kitsu `/mappings` → bundle `anime-lists`)
+      (`idMal` → Kitsu `/mappings` reverso → bundle `anime-list-mini`)
 - [x] **Etapa 5** — Geração de arquivos XML formato MAL
       (`animelink-anime.xml` / `animelink-manga.xml`) para importar em
       MAL, AniList e Kitsu + `diff.csv`
 - [x] **Etapa 6** — Relatório de itens não igualáveis com motivo
       (`NO_MAPPING`, `NOT_ON_TARGET`, `STATUS_UNREPRESENTABLE`, …)
 - [x] Tela Sync na UI + i18n PT-BR + `npm run build` OK
-- [x] Teste B do usuário — AniList + Kitsu (passou)
+- [x] Teste B do usuário — AniList + Kitsu (rodou, mas o resultado
+      ficou inválido: 0 itens casando — ver fix do mapeamento abaixo)
 - [x] Fix CORS do MAL — proxy Vite `/mal-api` + erro nomeando o site
       (commit `d504d7e9`; doc: `SINCRONIZACAO.md` seção 10)
+- [x] Fix do mapeamento de IDs — 3 bugs: provider Kitsu gravava o id da
+      entrada da biblioteca, bundle 404 e mapeamento inverso Kitsu→MAL
+      errado + smoke test `site/scripts/test-sync.mjs` (anime e mangá
+      OK, cobertura ≥ 93%)
+- [ ] Refazer o Teste 1 (AniList + Kitsu) no navegador — o de 06/12
+      ficou inválido (0 itens casando)
 - [ ] Teste com os 3 sites reais — requer `site/.env` com
       `VITE_MAL_CLIENT_ID` + reiniciar `npm run dev`
 

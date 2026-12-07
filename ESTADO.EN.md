@@ -1,6 +1,6 @@
 # PROJECT STATE
 
-> Updated: 2026-12-06
+> Updated: 2026-12-07
 > Active MK: **Base MK1** (list sync + Android environment)
 > Beta MK0: **FROZEN** (tag `mk0-beta`, read-only)
 
@@ -38,14 +38,18 @@ AniList client), created to test and develop new features:
 | 2026-12-06 | Sync implemented — stages 0–6 + Sync screen, build OK |
 | 2026-12-06 | Test B (AniList+Kitsu) run by the user |
 | 2026-12-06 | MAL CORS fix: Vite proxy `/mal-api` + error naming the site (commit `d504d7e9`) |
+| 2026-12-07 | ID mapping fix — 3 bugs: Kitsu provider stored the library-entry id instead of the media id, bundle 404 (`anime-list-reduced.json` does not exist) and reverse Kitsu→MAL lookup wrong |
+| 2026-12-07 | Sync smoke test — `site/scripts/test-sync.mjs` (Node): anime and manga matching, ID coverage ≥ 93% |
 
 ---
 
 ## What has NOT been done
 
-- **AniList/MAL/Kitsu sync**: code ready (stages 0–6 + CORS fix),
-  but **the 3-site test is still pending** (user must create `.env`
-  with `VITE_MAL_CLIENT_ID` and restart the dev server)
+- **AniList/MAL/Kitsu sync**: code ready (stages 0–6 + CORS fix +
+  mapping fix), but **the 3-site test is still pending** (user must
+  create `.env` with `VITE_MAL_CLIENT_ID` and restart the dev server)
+- **Test 1 (Dec 6) is invalid**: it matched 0 items due to 3 mapping
+  bugs (fixed on Dec 7) — it must be **redone**
 - No Kotlin/XML code modifications relative to upstream
   (only the new `values-pt/`)
 
@@ -68,18 +72,22 @@ Setup guide: `versionamentos\Beta MK0\preparação.txt`
 
 ## Immediate pending items (Base MK1)
 
-### Sync (code ready — 3-site test pending)
+### Sync (code ready — tests pending)
 
-**Where we left off:** test B (AniList+Kitsu) passed; MAL CORS fix
-committed (`d504d7e9`). Still need to validate all 3 sites together.
+**Where we left off:** test B (Dec 6) ran but was invalid (0 items
+matched) → 3 mapping bugs fixed on Dec 7 and validated with the smoke
+test (`node site/scripts/test-sync.mjs` — anime and manga OK). Still
+need to redo the browser test and validate all 3 sites together.
 
 1. User creates `site/.env` with `VITE_MAL_CLIENT_ID`
    (guide: `site/.env.example` · register: myanimelist.net/apiconfig)
 2. Restart `npm run dev` (Vite only reads `.env` on startup)
-3. Test with all 3 sites checked + real public usernames
-4. Fix any bugs found during testing
-5. Check the real-test box in `PLANO.md`
-6. (Optional) decide whether `Base MK1\Testes\` goes into git
+3. **Redo Test 1** (AniList + Kitsu) in the browser — items should
+   match now (identical/diffs > 0) and save it to
+   `Base MK1\Testes\Teste 1\`
+4. Test with all 3 sites checked + real public usernames
+5. Fix any bugs found during testing
+6. Check the real-test box in `PLANO.md`
 
 ### Android environment (deferred)
 

@@ -39,7 +39,7 @@ sites — a single generator can equalize any of them.
 ```
 site/src/sync/
   normalize.js          # common schema + status/score → normalized
-  mapping.js            # cross-site IDs: idMal → Kitsu /mappings → bundle
+  mapping.js            # cross-site IDs: Kitsu reverse /mappings → bundle
   compare.js            # comparison engine (Stage 4)
   report.js             # non-equalizable items + reason (Stage 6)
   export/
@@ -50,6 +50,7 @@ site/src/sync/
     mal.js              # Stage 2
     kitsu.js            # Stage 3
 site/src/pages/Sync.jsx # flow screen
+site/scripts/test-sync.mjs  # sync smoke test (Node, no browser)
 ```
 
 ### How to add a new site (e.g. Anime-Planet)
@@ -124,16 +125,37 @@ site/src/pages/Sync.jsx # flow screen
 
 Resolution order for each entry (`mapping.js`):
 
-1. **AniList → MAL**: the media's `idMal` field (free, comes in the query)
+1. **Kitsu → MAL/AniList**: reverse endpoint
+   `GET https://kitsu.io/api/edge/{anime|manga}/{kitsuId}/mappings`
+   — looks at the media's mappings for `externalSite`
+   `myanimelist/<type>` and `anilist/<type>`
 2. **MAL/AniList → Kitsu**: public API
-   `GET https://kitsu.io/api/edge/mappings?filter[externalSite]=<site>&filter[externalId]=<id>&include=item`
-   - `externalSite`: `myanimelist/anime`, `myanimelist/manga`,
+   `GET https://kitsu.io/api/edge/mappings?filter[external_site]=<site>&filter[external_id]=<id>&include=item`
+   - `external_site`: `myanimelist/anime`, `myanimelist/manga`,
      `anilist/anime`, `anilist/manga`
-3. **Fallback**: static `anime-lists` bundle (JSON with
-   `mal_id` / `anilist_id` / `kitsu_id`) — downloaded once and cached
-   (localStorage)
+3. **Fallback**: static bundle from the `Fribb/anime-lists` repo
+   (`anime-list-mini.json` — has `mal_id` / `anilist_id` / `kitsu_id`;
+   **anime only**) — downloaded once and cached in memory for the session
 
-No shared ID → goes to the Stage 6 report (`NO_MAPPING`).
+> AniList's `idMal` (Stage 1) still comes for free in the query and
+> remains the preferred anchor. No shared ID → goes to the Stage 6
+> report (`NO_MAPPING`).
+
+### Known bug (fixed on 2026-12-07)
+
+Test 1 (Dec 6) matched **0** items between AniList and Kitsu because of
+3 bugs:
+
+1. `providers/kitsu.js` stored the **library-entry id** (e.g.
+   `58964480`) in `ids.kitsu` instead of the **media id** (e.g.
+   `12268`) — the mappings endpoint answered 404
+2. The bundle URL used `anime-list-reduced.json` (**404** — the file
+   that actually has the IDs is `anime-list-mini.json`)
+3. The reverse Kitsu→MAL lookup queried
+   `filter[external_site]=myanimelist` with the Kitsu id (never matches)
+
+Verified with `node scripts/test-sync.mjs` (anime + manga, coverage
+≥ 93% and items matching on both sides).
 
 ---
 

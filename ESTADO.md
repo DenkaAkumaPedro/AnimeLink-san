@@ -1,6 +1,6 @@
 # ESTADO DO PROJETO
 
-> Atualizado em: 2026-12-06
+> Atualizado em: 2026-12-07
 > MK ativa: **Base MK1** (sincronização de listas + ambiente Android)
 > Beta MK0: **CONGELADA** (tag `mk0-beta`, somente leitura)
 
@@ -40,14 +40,19 @@ funcionalidades:
 | 2026-12-06 | Sync implementado — etapas 0–6 + tela Sync, build OK |
 | 2026-12-06 | Teste B (AniList+Kitsu) feito pelo usuário |
 | 2026-12-06 | Fix CORS MAL: proxy Vite `/mal-api` + erro nomeando o site (commit `d504d7e9`) |
+| 2026-12-07 | Fix do mapeamento de IDs — 3 bugs: provider Kitsu gravava o id da entrada da biblioteca em vez do id da mídia, bundle 404 (`anime-list-reduced.json` inexistente) e mapeamento inverso Kitsu→MAL errado |
+| 2026-12-07 | Smoke test da sync — `site/scripts/test-sync.mjs` (Node): anime e mangá casando, cobertura de IDs ≥ 93% |
 
 ---
 
 ## O que NÃO foi feito
 
-- **Sync AniList/MAL/Kitsu**: código pronto (etapas 0–6 + fix CORS),
-  mas **falta o teste com os 3 sites** (usuário precisa criar `.env`
-  com `VITE_MAL_CLIENT_ID` e reiniciar o dev server)
+- **Sync AniList/MAL/Kitsu**: código pronto (etapas 0–6 + fix CORS +
+  fix do mapeamento), mas **falta o teste com os 3 sites** (usuário
+  precisa criar `.env` com `VITE_MAL_CLIENT_ID` e reiniciar o dev
+  server)
+- **Teste 1 (06/12) ficou inválido**: casou 0 itens por 3 bugs de
+  mapeamento (corrigidos em 07/12) — precisa ser **refeito**
 - Nenhuma modificação no código Kotlin/XML do app em relação ao upstream
   (só o novo `values-pt/`)
 
@@ -70,18 +75,22 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 ## Pendências imediatas (Base MK1)
 
-### Sincronização (código pronto — teste de 3 sites pendente)
+### Sincronização (código pronto — testes pendentes)
 
-**Onde parou:** teste B (AniList+Kitsu) passou; fix do CORS do MAL
-commitado (`d504d7e9`). Falta validar os 3 sites juntos.
+**Onde parou:** teste B (06/12) rodou mas ficou inválido (0 itens
+casando) →3 bugs de mapeamento corrigidos em 07/12 e validados com o
+smoke test (`node site/scripts/test-sync.mjs` — anime e mangá OK).
+Falta refazer o teste no navegador e validar os 3 sites juntos.
 
 1. Usuário criar `site/.env` com `VITE_MAL_CLIENT_ID`
    (guia: `site/.env.example` · registro: myanimelist.net/apiconfig)
 2. Reiniciar `npm run dev` (o Vite só lê `.env` ao iniciar)
-3. Testar com os 3 sites marcados + usernames públicos reais
-4. Corrigir bugs que aparecerem no teste
-5. Marcar o checkbox do teste real no `PLANO.md`
-6. (Opcional) decidir se a pasta `Base MK1\Testes\` entra no git
+3. **Refazer o Teste 1** (AniList + Kitsu) no navegador — agora com
+   itens casando (idênticas/diffs > 0) e salvar em
+   `Base MK1\Testes\Teste 1\`
+4. Testar com os 3 sites marcados + usernames públicos reais
+5. Corrigir bugs que aparecerem no teste
+6. Marcar o checkbox do teste real no `PLANO.md`
 
 ### Ambiente Android (adiado)
 

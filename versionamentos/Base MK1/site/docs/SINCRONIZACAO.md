@@ -39,7 +39,7 @@ origem. Sem backend: tudo roda no navegador.
 ```
 site/src/sync/
   normalize.js          # esquema comum + status/score → normalizado
-  mapping.js            # IDs entre sites: idMal → Kitsu /mappings → bundle
+  mapping.js            # IDs entre sites: Kitsu reverso /mappings → bundle
   compare.js            # motor de comparação (Etapa 4)
   report.js             # itens não igualáveis + motivo (Etapa 6)
   export/
@@ -50,6 +50,7 @@ site/src/sync/
     mal.js              # Etapa 2
     kitsu.js            # Etapa 3
 site/src/pages/Sync.jsx # tela do fluxo
+site/scripts/test-sync.mjs  # smoke test da camada de sync (Node, sem navegador)
 ```
 
 ### Como adicionar um site novo (ex.: Anime-Planet)
@@ -124,16 +125,36 @@ site/src/pages/Sync.jsx # tela do fluxo
 
 Ordem de resolução para cada entrada (`mapping.js`):
 
-1. **AniList → MAL**: campo `idMal` da mídia (grátis, vem na query)
+1. **Kitsu → MAL/AniList**: endpoint reverso
+   `GET https://kitsu.io/api/edge/{anime|manga}/{kitsuId}/mappings`
+   — procura nas mappings da mídia os `externalSite`
+   `myanimelist/<tipo>` e `anilist/<tipo>`
 2. **MAL/AniList → Kitsu**: API pública
-   `GET https://kitsu.io/api/edge/mappings?filter[externalSite]=<site>&filter[externalId]=<id>&include=item`
-   - `externalSite`: `myanimelist/anime`, `myanimelist/manga`,
+   `GET https://kitsu.io/api/edge/mappings?filter[external_site]=<site>&filter[external_id]=<id>&include=item`
+   - `external_site`: `myanimelist/anime`, `myanimelist/manga`,
      `anilist/anime`, `anilist/manga`
-3. **Fallback**: bundle estático `anime-lists` (JSON com
-   `mal_id` / `anilist_id` / `kitsu_id`) — baixado 1× e cacheado
-   (localStorage)
+3. **Fallback**: bundle estático do repositório `Fribb/anime-lists`
+   (`anime-list-mini.json` — tem `mal_id` / `anilist_id` / `kitsu_id`;
+   **só anime**) — baixado 1× e cacheado em memória durante a sessão
 
-Sem ID em comum → entra no relatório da Etapa 6 (`NO_MAPPING`).
+> O `idMal` do AniList (Etapa 1) já vem de graça na query e continua
+> sendo a âncora preferida. Sem ID em comum → entra no relatório da
+> Etapa 6 (`NO_MAPPING`).
+
+### Erro conhecido (corrigido em 2026-12-07)
+
+O Teste 1 (06/12) casou **0** itens entre AniList e Kitsu por 3 bugs:
+
+1. `providers/kitsu.js` gravava o **id da entrada da biblioteca**
+   (ex.: `58964480`) em `ids.kitsu` em vez do **id da mídia**
+   (ex.: `12268`) — o endpoint de mappings respondia 404
+2. O bundle usava `anime-list-reduced.json` (**404** — o arquivo real
+   com IDs é `anime-list-mini.json`)
+3. O mapeamento inverso Kitsu→MAL consultava
+   `filter[external_site]=myanimelist` com o id do Kitsu (nunca acha)
+
+Verificado por `node scripts/test-sync.mjs` (anime + mangá, cobertura
+≥ 93% e itens casando nos dois lados).
 
 ---
 
