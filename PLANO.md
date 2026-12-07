@@ -53,7 +53,11 @@
 - [x] **Etapa 6** — Relatório de itens não igualáveis com motivo
       (`NO_MAPPING`, `NOT_ON_TARGET`, `STATUS_UNREPRESENTABLE`, …)
 - [x] Tela Sync na UI + i18n PT-BR + `npm run build` OK
-- [ ] Teste com contas reais (usuário) + `VITE_MAL_CLIENT_ID` no `.env`
+- [x] Teste B do usuário — AniList + Kitsu (passou)
+- [x] Fix CORS do MAL — proxy Vite `/mal-api` + erro nomeando o site
+      (commit `d504d7e9`; doc: `SINCRONIZACAO.md` seção 10)
+- [ ] Teste com os 3 sites reais — requer `site/.env` com
+      `VITE_MAL_CLIENT_ID` + reiniciar `npm run dev`
 
 ### ⚪ Ambiente Android (adiado)
 

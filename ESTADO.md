@@ -38,14 +38,16 @@ funcionalidades:
 | 2026-12-06 | Beta MK0 congelado (tag `mk0-beta`) + Base MK1 criada |
 | 2026-12-06 | Plano da sincronização AniList/MAL/Kitsu definido (6 etapas) |
 | 2026-12-06 | Sync implementado — etapas 0–6 + tela Sync, build OK |
+| 2026-12-06 | Teste B (AniList+Kitsu) feito pelo usuário |
+| 2026-12-06 | Fix CORS MAL: proxy Vite `/mal-api` + erro nomeando o site (commit `d504d7e9`) |
 
 ---
 
 ## O que NÃO foi feito
 
-- **Sync AniList/MAL/Kitsu**: código das etapas 0–6 pronto, mas
-  **ainda não testado com contas reais** (falta `VITE_MAL_CLIENT_ID`
-  no `.env` e teste manual do usuário)
+- **Sync AniList/MAL/Kitsu**: código pronto (etapas 0–6 + fix CORS),
+  mas **falta o teste com os 3 sites** (usuário precisa criar `.env`
+  com `VITE_MAL_CLIENT_ID` e reiniciar o dev server)
 - Nenhuma modificação no código Kotlin/XML do app em relação ao upstream
   (só o novo `values-pt/`)
 
@@ -68,12 +70,18 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 ## Pendências imediatas (Base MK1)
 
-### Sincronização (etapas 0–6 concluídas — falta teste real)
+### Sincronização (código pronto — teste de 3 sites pendente)
 
-1. Usuário criar `.env` com `VITE_MAL_CLIENT_ID`
-   (guia: `site/.env.example`)
-2. Testar com contas públicas reais nos 3 sites
-3. Corrigir bugs que aparecerem no teste
+**Onde parou:** teste B (AniList+Kitsu) passou; fix do CORS do MAL
+commitado (`d504d7e9`). Falta validar os 3 sites juntos.
+
+1. Usuário criar `site/.env` com `VITE_MAL_CLIENT_ID`
+   (guia: `site/.env.example` · registro: myanimelist.net/apiconfig)
+2. Reiniciar `npm run dev` (o Vite só lê `.env` ao iniciar)
+3. Testar com os 3 sites marcados + usernames públicos reais
+4. Corrigir bugs que aparecerem no teste
+5. Marcar o checkbox do teste real no `PLANO.md`
+6. (Opcional) decidir se a pasta `Base MK1\Testes\` entra no git
 
 ### Ambiente Android (adiado)
 

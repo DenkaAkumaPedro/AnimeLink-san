@@ -36,14 +36,16 @@ AniList client), created to test and develop new features:
 | 2026-12-06 | Beta MK0 frozen (tag `mk0-beta`) + Base MK1 created |
 | 2026-12-06 | AniList/MAL/Kitsu sync plan defined (6 stages) |
 | 2026-12-06 | Sync implemented — stages 0–6 + Sync screen, build OK |
+| 2026-12-06 | Test B (AniList+Kitsu) run by the user |
+| 2026-12-06 | MAL CORS fix: Vite proxy `/mal-api` + error naming the site (commit `d504d7e9`) |
 
 ---
 
 ## What has NOT been done
 
-- **AniList/MAL/Kitsu sync**: stages 0–6 code ready, but
-  **not yet tested with real accounts** (missing `VITE_MAL_CLIENT_ID`
-  in `.env` and manual user test)
+- **AniList/MAL/Kitsu sync**: code ready (stages 0–6 + CORS fix),
+  but **the 3-site test is still pending** (user must create `.env`
+  with `VITE_MAL_CLIENT_ID` and restart the dev server)
 - No Kotlin/XML code modifications relative to upstream
   (only the new `values-pt/`)
 
@@ -66,12 +68,18 @@ Setup guide: `versionamentos\Beta MK0\preparação.txt`
 
 ## Immediate pending items (Base MK1)
 
-### Sync (stages 0–6 done — real test pending)
+### Sync (code ready — 3-site test pending)
 
-1. User creates `.env` with `VITE_MAL_CLIENT_ID`
-   (guide: `site/.env.example`)
-2. Test with real public accounts on all 3 sites
-3. Fix any bugs found during testing
+**Where we left off:** test B (AniList+Kitsu) passed; MAL CORS fix
+committed (`d504d7e9`). Still need to validate all 3 sites together.
+
+1. User creates `site/.env` with `VITE_MAL_CLIENT_ID`
+   (guide: `site/.env.example` · register: myanimelist.net/apiconfig)
+2. Restart `npm run dev` (Vite only reads `.env` on startup)
+3. Test with all 3 sites checked + real public usernames
+4. Fix any bugs found during testing
+5. Check the real-test box in `PLANO.md`
+6. (Optional) decide whether `Base MK1\Testes\` goes into git
 
 ### Android environment (deferred)
 

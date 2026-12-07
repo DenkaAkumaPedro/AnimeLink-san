@@ -53,7 +53,11 @@
 - [x] **Stage 6** — Report of non-equalizable items with reason
       (`NO_MAPPING`, `NOT_ON_TARGET`, `STATUS_UNREPRESENTABLE`, …)
 - [x] Sync screen in the UI + PT-BR i18n + `npm run build` OK
-- [ ] Test with real accounts (user) + `VITE_MAL_CLIENT_ID` in `.env`
+- [x] User test B — AniList + Kitsu (passed)
+- [x] MAL CORS fix — Vite proxy `/mal-api` + error naming the site
+      (commit `d504d7e9`; doc: `SINCRONIZACAO.md` section 10)
+- [ ] Test with all 3 real sites — requires `site/.env` with
+      `VITE_MAL_CLIENT_ID` + restarting `npm run dev`
 
 ### ⚪ Android environment (deferred)
 
