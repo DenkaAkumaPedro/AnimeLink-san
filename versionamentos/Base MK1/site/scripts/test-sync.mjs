@@ -196,7 +196,58 @@ async function runPhase(label, users, type) {
   )
 }
 
+function runCompareSemantics() {
+  const mk = (ids, status, score) => ({
+    type: 'anime',
+    ids,
+    titles: { english: `T-${JSON.stringify(ids)}` },
+    status,
+    progress: 1,
+    score,
+    source: 'test',
+  })
+  const cmp = compareLists({
+    anilist: [
+      mk({ anilist: 1, mal: 1 }, 'watching', 8),
+      mk({ anilist: 2, mal: 2 }, 'watching', 8),
+      mk({ anilist: 3, mal: 3, kitsu: 3 }, 'watching', 8),
+      mk({ anilist: 4, mal: 4, kitsu: 4 }, 'watching', 8),
+      mk({ anilist: 5 }, 'watching', 8),
+    ],
+    mal: [
+      mk({ mal: 1 }, 'watching', 8),
+      mk({ mal: 2 }, 'completed', 8),
+      mk({ mal: 3, anilist: 3, kitsu: 3 }, 'watching', 8),
+      mk({ mal: 4, anilist: 4, kitsu: 4 }, 'watching', 9),
+    ],
+    kitsu: [
+      mk({ kitsu: 3, anilist: 3, mal: 3 }, 'watching', 8),
+      mk({ kitsu: 4, anilist: 4, mal: 4 }, 'watching', 8),
+    ],
+  }).anime
+
+  console.log('\n--- Semântica do compare (fixture offline) ---')
+  console.log(
+    `idênticas: ${cmp.identical} · twoSite: ${JSON.stringify(cmp.twoSite)}` +
+      ` · statusDiff: ${cmp.statusDiff.length} · scoreDiff: ${cmp.scoreDiff.length}`
+  )
+  check('[fixture] identical = só com todos os sites e iguais', cmp.identical === 1, String(cmp.identical))
+  check(
+    '[fixture] twoSite conta só o par igual (não o divergente)',
+    cmp.twoSite['anilist+mal'] === 1 && Object.keys(cmp.twoSite).length === 1,
+    JSON.stringify(cmp.twoSite)
+  )
+  check('[fixture] divergente de 2 sites vai para diff', cmp.statusDiff.length === 1, String(cmp.statusDiff.length))
+  check(
+    '[fixture] divergente de 3 sites não conta como idêntico',
+    cmp.scoreDiff.length === 1,
+    String(cmp.scoreDiff.length)
+  )
+  check('[fixture] só em 1 site', cmp.onlyIn.anilist.length === 1, String(cmp.onlyIn.anilist.length))
+}
+
 async function main() {
+  runCompareSemantics()
   const [argA, argK, argM] = process.argv.slice(2)
   const users =
     argA && argK

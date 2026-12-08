@@ -162,9 +162,9 @@ export default function Sync() {
     }
   }
 
-  function saveBlob(name, builder) {
+  async function saveBlob(name, builder) {
     try {
-      downloadBlob(name, builder())
+      downloadBlob(name, await builder())
       setExportMsg({ type: 'ok', text: t('syncDownloadOk').replace('{name}', name) })
     } catch (e) {
       setExportMsg({
@@ -194,12 +194,12 @@ export default function Sync() {
 
   function downloadSpreadsheetCsv() {
     saveText('animelink-planilha.csv', 'text/csv', () =>
-      buildSpreadsheetCsv(lists, result)
+      buildSpreadsheetCsv(lists, result, report)
     )
   }
 
   function downloadSpreadsheetXlsx() {
-    saveBlob('animelink-planilha.xlsx', () => buildSpreadsheetXlsx(lists, result))
+    saveBlob('animelink-planilha.xlsx', () => buildSpreadsheetXlsx(lists, result, report))
   }
 
   const busy = phase === 'fetching' || phase === 'mapping' || phase === 'comparing'
@@ -293,6 +293,24 @@ export default function Sync() {
                     <li>
                       {t('syncIdentical')}: <strong>{result[type].identical}</strong>
                     </li>
+                    {(() => {
+                      const two = result[type].twoSite || {}
+                      const parts = ['anilist+mal', 'anilist+kitsu', 'mal+kitsu']
+                        .filter((p) => two[p])
+                        .map(
+                          (p) =>
+                            `${p
+                              .split('+')
+                              .map((s) => (s === 'mal' ? 'MAL' : s === 'anilist' ? 'AniList' : 'Kitsu'))
+                              .join('+')} ${two[p]}`
+                        )
+                      if (parts.length === 0) return null
+                      return (
+                        <li>
+                          {t('syncTwoSite')}: <strong>{parts.join(' · ')}</strong>
+                        </li>
+                      )
+                    })()}
                     <li>
                       {t('syncOnlyIn')}:{' '}
                       <strong>

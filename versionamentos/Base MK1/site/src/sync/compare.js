@@ -76,6 +76,7 @@ function compareType(entriesA, entriesB, entriesC) {
   const statusDiff = []
   const progressDiff = []
   const scoreDiff = []
+  const twoSite = {}
   let identical = 0
 
   for (const key of allKeys) {
@@ -134,10 +135,23 @@ function compareType(entriesA, entriesB, entriesC) {
         diverges = true
       }
     }
-    if (!diverges) identical += 1
+    if (names.length === sources.length) {
+      if (!diverges) identical += 1
+    } else if (!diverges) {
+      const pair = names.join('+')
+      twoSite[pair] = (twoSite[pair] || 0) + 1
+    }
   }
 
-  return { onlyIn, statusDiff, progressDiff, scoreDiff, identical, unmapped: unmappedAll }
+  return {
+    onlyIn,
+    statusDiff,
+    progressDiff,
+    scoreDiff,
+    identical,
+    twoSite,
+    unmapped: unmappedAll,
+  }
 }
 
 export function compareLists({ anilist, mal, kitsu }) {
