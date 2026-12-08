@@ -123,13 +123,6 @@ export async function resolveIds(entry) {
   const type = entry.type
   const ids = { ...entry.ids }
 
-  if (ids.kitsu != null && (ids.mal == null || ids.anilist == null)) {
-    const m = await reverseMappings(ids.kitsu, type)
-    if (m) {
-      if (ids.mal == null && m.mal != null) ids.mal = m.mal
-      if (ids.anilist == null && m.anilist != null) ids.anilist = m.anilist
-    }
-  }
   if (ids.mal != null && ids.kitsu == null) {
     const m = await kitsuMappings('mal', ids.mal, type)
     if (m?.kitsu != null) ids.kitsu = m.kitsu
@@ -137,6 +130,15 @@ export async function resolveIds(entry) {
   if (ids.anilist != null && ids.kitsu == null) {
     const m = await kitsuMappings('anilist', ids.anilist, type)
     if (m?.kitsu != null) ids.kitsu = m.kitsu
+  }
+  // Com o kitsu em mãos, completa mal/anilist que faltarem (essencial no mangá,
+  // onde o bundle de anime não cobre).
+  if (ids.kitsu != null && (ids.mal == null || ids.anilist == null)) {
+    const m = await reverseMappings(ids.kitsu, type)
+    if (m) {
+      if (ids.mal == null && m.mal != null) ids.mal = m.mal
+      if (ids.anilist == null && m.anilist != null) ids.anilist = m.anilist
+    }
   }
 
   if (ids.mal == null || ids.anilist == null || ids.kitsu == null) {

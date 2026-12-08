@@ -1,11 +1,24 @@
 // Smoke test da camada de sincronização (sem navegador).
 // Uso:
-//   node scripts/test-sync.mjs [anilistUser] [kitsuUser]
+//   node scripts/test-sync.mjs [anilistUser] [kitsuUser] [malUser]
 // Sem argumentos, descobre um par de usuários públicos automaticamente.
+import { readFileSync } from 'node:fs'
 import * as anilist from '../src/sync/providers/anilist.js'
+import * as mal from '../src/sync/providers/mal.js'
 import * as kitsu from '../src/sync/providers/kitsu.js'
 import { resolveIdsBatch } from '../src/sync/mapping.js'
 import { compareLists } from '../src/sync/compare.js'
+
+// Node não lê .env sozinho — carrega site/.env para o client_id do MAL.
+try {
+  const envTxt = readFileSync(new URL('../.env', import.meta.url), 'utf8')
+  for (const line of envTxt.split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z0-9_]+)\s*=\s*(.*)\s*$/)
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2]
+  }
+} catch {
+  // sem .env: fase MAL falhará com mensagem clara
+}
 
 const CAP = 500
 const failures = []
@@ -92,7 +105,8 @@ async function resolve(label, entries) {
   return out
 }
 
-async function runPhase(label, alUser, kitsuUser, type) {
+async function runPhase(label, users, type) {
+  const { alUser, kitsuUser, malUser } = users
   console.log(`\n===== ${label.toUpperCase()} =====`)
 
   const alType = type === 'anime' ? 'ANIME' : 'MANGA'
@@ -104,6 +118,17 @@ async function runPhase(label, alUser, kitsuUser, type) {
   const k = kAll.slice(0, CAP)
   console.log(`Kitsu: ${kAll.length} entradas (usando ${k.length})`)
 
+  let mAll = null
+  if (malUser) {
+    try {
+      mAll = await mal.fetchList(malUser, type)
+    } catch (e) {
+      console.log(`MAL: falha ao buscar lista — ${e.message}`)
+    }
+  }
+  const m = mAll ? mAll.slice(0, CAP) : null
+  if (m) console.log(`MAL: ${mAll.length} entradas (usando ${m.length})`)
+
   if (al.length === 0 || k.length === 0) {
     console.log('Listas vazias — fase pulada.')
     return
@@ -111,6 +136,7 @@ async function runPhase(label, alUser, kitsuUser, type) {
 
   const alResolved = await resolve('AniList', al)
   const kResolved = await resolve('Kitsu', k)
+  const mResolved = m ? await resolve('MAL', m) : null
 
   const alWithKitsu = alResolved.filter((e) => e.ids.kitsu != null).length
   const alWithMal = alResolved.filter((e) => e.ids.mal != null).length
@@ -120,15 +146,25 @@ async function runPhase(label, alUser, kitsuUser, type) {
   console.log('\n--- Cobertura de IDs após mapeamento ---')
   console.log(`AniList: mal ${pct(alWithMal, al.length)} · kitsu ${pct(alWithKitsu, al.length)}`)
   console.log(`Kitsu:   mal ${pct(kWithMal, k.length)} · anilist ${pct(kWithAl, k.length)}`)
+  if (mResolved) {
+    const mWithAl = mResolved.filter((e) => e.ids.anilist != null).length
+    const mWithK = mResolved.filter((e) => e.ids.kitsu != null).length
+    console.log(`MAL:     anilist ${pct(mWithAl, m.length)} · kitsu ${pct(mWithK, m.length)}`)
+  }
 
-  const cmp = compareLists({ anilist: alResolved, mal: null, kitsu: kResolved })[type]
+  const cmp = compareLists({
+    anilist: alResolved,
+    mal: mResolved,
+    kitsu: kResolved,
+  })[type]
   const onlyA = cmp.onlyIn.anilist.length
   const onlyK = cmp.onlyIn.kitsu.length
+  const onlyM = cmp.onlyIn.mal.length
   const matched = al.length - onlyA
 
   console.log('\n--- Comparação ---')
   console.log(`idênticas: ${cmp.identical}`)
-  console.log(`só em 1 site: AniList ${onlyA} · Kitsu ${onlyK}`)
+  console.log(`só em 1 site: AniList ${onlyA} · MAL ${onlyM} · Kitsu ${onlyK}`)
   console.log(
     `diffs: status ${cmp.statusDiff.length} · progresso ${cmp.progressDiff.length} · nota ${cmp.scoreDiff.length}`
   )
@@ -141,6 +177,17 @@ async function runPhase(label, alUser, kitsuUser, type) {
     pct(alWithKitsu, al.length)
   )
   check(`[${label}] Kitsu → mal ≥ 70%`, kWithMal / k.length >= 0.7, pct(kWithMal, k.length))
+  if (mResolved && m.length > 0) {
+    const mWithAl = mResolved.filter((e) => e.ids.anilist != null).length
+    const mWithK = mResolved.filter((e) => e.ids.kitsu != null).length
+    check(`[${label}] MAL → anilist ≥ 70%`, mWithAl / m.length >= 0.7, pct(mWithAl, m.length))
+    check(`[${label}] MAL → kitsu ≥ 70%`, mWithK / m.length >= 0.7, pct(mWithK, m.length))
+    check(
+      `[${label}] MAL tem entradas comparadas`,
+      cmp.onlyIn.mal.length < m.length,
+      `onlyM=${onlyM}/${m.length}`
+    )
+  }
   check(`[${label}] há chaves compartilhadas`, matched > 0, `matched=${matched}`)
   check(
     `[${label}] nem tudo é "só em 1 site"`,
@@ -150,11 +197,18 @@ async function runPhase(label, alUser, kitsuUser, type) {
 }
 
 async function main() {
-  const { alUser, kitsuUser } = await pickUsers()
-  console.log(`\nListas: AniList="${alUser}" · Kitsu="${kitsuUser}"`)
+  const [argA, argK, argM] = process.argv.slice(2)
+  const users =
+    argA && argK
+      ? { alUser: argA, kitsuUser: argK, malUser: argM || null }
+      : await pickUsers()
+  console.log(
+    `\nListas: AniList="${users.alUser}" · Kitsu="${users.kitsuUser}"` +
+      (users.malUser ? ` · MAL="${users.malUser}"` : '')
+  )
 
-  await runPhase('anime', alUser, kitsuUser, 'anime')
-  await runPhase('manga', alUser, kitsuUser, 'manga')
+  await runPhase('anime', users, 'anime')
+  await runPhase('manga', users, 'manga')
 
   if (failures.length) {
     console.error(`\n${failures.length} check(s) falharam.`)

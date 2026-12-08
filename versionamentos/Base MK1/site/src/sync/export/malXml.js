@@ -104,8 +104,7 @@ export function buildMangaXml(entries) {
   return mangaXml(entries)
 }
 
-export function downloadText(filename, text, mime = 'application/xml') {
-  const blob = new Blob([text], { type: `${mime};charset=utf-8` })
+export function downloadBlob(filename, blob) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -114,4 +113,8 @@ export function downloadText(filename, text, mime = 'application/xml') {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+export function downloadText(filename, text, mime = 'application/xml') {
+  downloadBlob(filename, new Blob([text], { type: `${mime};charset=utf-8` }))
 }

@@ -33,28 +33,27 @@ export function buildDiffCsv(result) {
       )
     }
 
-    const pushDiff = (category, list) => {
+    // item.values = { anilist: valor, mal: valor, ... } (só os sites divergentes)
+    const pushDiff = (category, list, field) => {
       for (const item of list) {
-        for (const [field, values] of Object.entries(item.values || {})) {
-          lines.push(
-            row([
-              type,
-              category,
-              item.key,
-              item.ids?.mal,
-              item.title,
-              field,
-              values.anilist ?? '',
-              values.mal ?? '',
-              values.kitsu ?? '',
-            ])
-          )
-        }
+        lines.push(
+          row([
+            type,
+            category,
+            item.key,
+            item.ids?.mal,
+            item.title,
+            field,
+            item.values?.anilist ?? '',
+            item.values?.mal ?? '',
+            item.values?.kitsu ?? '',
+          ])
+        )
       }
     }
-    pushDiff('status_diff', r.statusDiff)
-    pushDiff('progress_diff', r.progressDiff)
-    pushDiff('score_diff', r.scoreDiff)
+    pushDiff('status_diff', r.statusDiff, 'status')
+    pushDiff('progress_diff', r.progressDiff, 'progress')
+    pushDiff('score_diff', r.scoreDiff, 'score')
   }
 
   return lines.join('\r\n')

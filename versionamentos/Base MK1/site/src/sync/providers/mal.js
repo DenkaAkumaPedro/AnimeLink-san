@@ -4,10 +4,19 @@ import {
   emptyEntry,
 } from '../normalize.js'
 
-const API_URL = '/mal-api/v2'
+// No navegador usa o proxy do Vite (/mal-api); em Node (testes) usa a URL direta.
+const API_URL =
+  typeof window === 'undefined' ? 'https://api.myanimelist.net/v2' : '/mal-api/v2'
 
 function clientId() {
-  return import.meta.env.VITE_MAL_CLIENT_ID || ''
+  const fromVite =
+    (import.meta.env && import.meta.env.VITE_MAL_CLIENT_ID) || ''
+  const fromNode =
+    (typeof process !== 'undefined' &&
+      process.env &&
+      process.env.VITE_MAL_CLIENT_ID) ||
+    ''
+  return fromVite || fromNode || ''
 }
 
 async function getPaged(path, onProgress) {

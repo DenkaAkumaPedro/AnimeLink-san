@@ -6,10 +6,13 @@ import * as kitsu from '../sync/providers/kitsu'
 import { resolveIdsBatch } from '../sync/mapping'
 import { compareLists } from '../sync/compare'
 import { buildReport, reasonKey } from '../sync/report'
-import { buildAnimeXml, buildMangaXml, downloadText } from '../sync/export/malXml'
+import { buildAnimeXml, buildMangaXml, downloadText, downloadBlob } from '../sync/export/malXml'
 import { buildDiffCsv } from '../sync/export/diffCsv'
+import { buildSpreadsheetCsv, buildSpreadsheetXlsx } from '../sync/export/spreadsheet'
 
 const SITES = ['anilist', 'mal', 'kitsu']
+
+const MAL_CLIENT_ID = (import.meta.env && import.meta.env.VITE_MAL_CLIENT_ID) || ''
 
 function StatusBadge({ label }) {
   return <span className="sync-badge">{label}</span>
@@ -25,6 +28,7 @@ export default function Sync() {
   const [result, setResult] = useState(null)
   const [report, setReport] = useState(null)
   const [tab, setTab] = useState('summary')
+  const [exportMsg, setExportMsg] = useState(null)
 
   function toggleSite(site) {
     setActive((prev) => ({ ...prev, [site]: !prev[site] }))
@@ -39,6 +43,7 @@ export default function Sync() {
     setLists(null)
     setResult(null)
     setReport(null)
+    setExportMsg(null)
     setTab('summary')
 
     const enabled = SITES.filter((s) => active[s])
@@ -127,7 +132,7 @@ export default function Sync() {
     }
   }
 
-  function downloadAnimeXml() {
+  function mergedWithMalId() {
     const entries = [
       ...(lists.anilist || []),
       ...(lists.mal || []),
@@ -142,29 +147,59 @@ export default function Sync() {
       seen.add(k)
       merged.push(e)
     }
-    downloadText('animelink-anime.xml', buildAnimeXml(merged.filter((e) => e.type === 'anime')))
+    return merged
+  }
+
+  function saveText(name, mime, builder) {
+    try {
+      downloadText(name, builder(), mime)
+      setExportMsg({ type: 'ok', text: t('syncDownloadOk').replace('{name}', name) })
+    } catch (e) {
+      setExportMsg({
+        type: 'error',
+        text: t('syncDownloadError').replace('{msg}', e?.message || String(e)),
+      })
+    }
+  }
+
+  function saveBlob(name, builder) {
+    try {
+      downloadBlob(name, builder())
+      setExportMsg({ type: 'ok', text: t('syncDownloadOk').replace('{name}', name) })
+    } catch (e) {
+      setExportMsg({
+        type: 'error',
+        text: t('syncDownloadError').replace('{msg}', e?.message || String(e)),
+      })
+    }
+  }
+
+  function downloadAnimeXml() {
+    const merged = mergedWithMalId()
+    saveText('animelink-anime.xml', 'application/xml', () =>
+      buildAnimeXml(merged.filter((e) => e.type === 'anime'))
+    )
   }
 
   function downloadMangaXml() {
-    const entries = [
-      ...(lists.anilist || []),
-      ...(lists.mal || []),
-      ...(lists.kitsu || []),
-    ]
-    const seen = new Set()
-    const merged = []
-    for (const e of entries) {
-      if (e.ids.mal == null) continue
-      const k = `mal:${e.ids.mal}`
-      if (seen.has(k)) continue
-      seen.add(k)
-      merged.push(e)
-    }
-    downloadText('animelink-manga.xml', buildMangaXml(merged.filter((e) => e.type === 'manga')))
+    const merged = mergedWithMalId()
+    saveText('animelink-manga.xml', 'application/xml', () =>
+      buildMangaXml(merged.filter((e) => e.type === 'manga'))
+    )
   }
 
   function downloadDiff() {
-    downloadText('animelink-diff.csv', buildDiffCsv(result), 'text/csv')
+    saveText('animelink-diff.csv', 'text/csv', () => buildDiffCsv(result))
+  }
+
+  function downloadSpreadsheetCsv() {
+    saveText('animelink-planilha.csv', 'text/csv', () =>
+      buildSpreadsheetCsv(lists, result)
+    )
+  }
+
+  function downloadSpreadsheetXlsx() {
+    saveBlob('animelink-planilha.xlsx', () => buildSpreadsheetXlsx(lists, result))
   }
 
   const busy = phase === 'fetching' || phase === 'mapping' || phase === 'comparing'
@@ -193,6 +228,27 @@ export default function Sync() {
               disabled={!active[site] || busy}
               onChange={(e) => setUsername(site, e.target.value)}
             />
+            {site === 'mal' && (
+              <div className="sync-mal-help">
+                {!MAL_CLIENT_ID && (
+                  <p className="sync-mal-warning">{t('syncMalMissing')}</p>
+                )}
+                <details>
+                  <summary>{t('syncMalHelpToggle')}</summary>
+                  <ol>
+                    <li>{t('syncMalStep1')}</li>
+                    <li>{t('syncMalStep2')}</li>
+                    <li>{t('syncMalStep3')}</li>
+                    <li>{t('syncMalStep4')}</li>
+                    <li>{t('syncMalStep5')}</li>
+                    <li>{t('syncMalStep6')}</li>
+                  </ol>
+                  <a href="https://myanimelist.net/apiconfig" target="_blank" rel="noreferrer">
+                    myanimelist.net/apiconfig
+                  </a>
+                </details>
+              </div>
+            )}
           </div>
         ))}
         <button className="sync-run" onClick={run} disabled={busy}>
@@ -355,6 +411,16 @@ export default function Sync() {
           {tab === 'export' && (
             <div className="sync-panel">
               <p className="sync-intro">{t('syncExportHelp')}</p>
+              <p className="sync-intro">{t('syncExportSpreadsheetHelp')}</p>
+              {exportMsg && (
+                <p
+                  className={
+                    'sync-export-msg ' + (exportMsg.type === 'error' ? 'error' : 'ok')
+                  }
+                >
+                  {exportMsg.text}
+                </p>
+              )}
               <div className="sync-export-actions">
                 <button className="sync-run" onClick={downloadAnimeXml}>
                   {t('syncDownloadAnimeXml')}
@@ -364,6 +430,12 @@ export default function Sync() {
                 </button>
                 <button className="sync-run secondary" onClick={downloadDiff}>
                   {t('syncDownloadDiff')}
+                </button>
+                <button className="sync-run secondary" onClick={downloadSpreadsheetCsv}>
+                  {t('syncDownloadCsv')}
+                </button>
+                <button className="sync-run secondary" onClick={downloadSpreadsheetXlsx}>
+                  {t('syncDownloadXlsx')}
                 </button>
               </div>
               <div className="sync-import-links">
