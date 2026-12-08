@@ -3,6 +3,7 @@ import {
   scoreToTen,
   emptyEntry,
 } from '../normalize.js'
+import { fetchWithRetry } from '../httpRetry.js'
 
 // No navegador usa o proxy do Vite (/mal-api); em Node (testes) usa a URL direta.
 const API_URL =
@@ -19,16 +20,16 @@ function clientId() {
   return fromVite || fromNode || ''
 }
 
-async function getPaged(path, onProgress) {
+async function getPaged(path, onProgress, fields = 'list_status') {
   const items = []
   let offset = 0
   const limit = 1000
   for (;;) {
-    const url = `${API_URL}${path}${path.includes('?') ? '&' : '?'}limit=${limit}&offset=${offset}&fields=list_status`
+    const url = `${API_URL}${path}${path.includes('?') ? '&' : '?'}limit=${limit}&offset=${offset}&fields=${fields}`
     const headers = { Accept: 'application/json' }
     const cid = clientId()
     if (cid) headers['X-MAL-CLIENT-ID'] = cid
-    const res = await fetch(url, { headers })
+    const res = await fetchWithRetry(url, { headers })
     if (res.status === 401) {
       throw new Error('MAL: client_id inválido ou ausente (VITE_MAL_CLIENT_ID)')
     }
@@ -63,13 +64,21 @@ function toEntry(row, type) {
   entry.score = scoreToTen(st.score, 'mal')
   entry.repeat = st.num_times_rewatched ?? st.num_times_reread ?? null
   entry.notes = st.comments || null
+  entry.format = node.media_type || null
+  if (type === 'manga') {
+    entry.chapters = node.num_chapters ?? null
+    entry.volumes = node.num_volumes ?? null
+  } else {
+    entry.episodes = node.num_episodes ?? null
+  }
   return entry
 }
 
 export async function fetchAnimeList(userName, onProgress) {
   const rows = await getPaged(
     `/users/${encodeURIComponent(userName)}/animelist`,
-    onProgress
+    onProgress,
+    'list_status,media_type,num_episodes'
   )
   return rows.map((r) => toEntry(r, 'anime'))
 }
@@ -77,7 +86,8 @@ export async function fetchAnimeList(userName, onProgress) {
 export async function fetchMangaList(userName, onProgress) {
   const rows = await getPaged(
     `/users/${encodeURIComponent(userName)}/mangalist`,
-    onProgress
+    onProgress,
+    'list_status,media_type,num_chapters,num_volumes'
   )
   return rows.map((r) => toEntry(r, 'manga'))
 }

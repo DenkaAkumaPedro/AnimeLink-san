@@ -4,11 +4,12 @@ import {
   fuzzyToDate,
   emptyEntry,
 } from '../normalize.js'
+import { fetchWithRetry } from '../httpRetry.js'
 
 const API_URL = 'https://graphql.anilist.co'
 
 async function query(graphql, variables = {}) {
-  const res = await fetch(API_URL, {
+  const res = await fetchWithRetry(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ query: graphql, variables }),
@@ -69,6 +70,10 @@ function toEntry(e, type) {
   entry.startedAt = fuzzyToDate(e.startedAt)
   entry.finishedAt = fuzzyToDate(e.completedAt)
   entry.notes = e.notes || null
+  entry.format = e.media.format || null
+  entry.episodes = e.media.episodes ?? null
+  entry.chapters = e.media.chapters ?? null
+  entry.volumes = e.media.volumes ?? null
   return entry
 }
 

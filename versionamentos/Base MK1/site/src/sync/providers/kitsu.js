@@ -4,6 +4,7 @@ import {
   fuzzyToDate,
   emptyEntry,
 } from '../normalize.js'
+import { fetchWithRetry } from '../httpRetry.js'
 
 const API_URL = 'https://kitsu.io/api/edge'
 
@@ -13,7 +14,7 @@ const HEADERS = {
 }
 
 async function getJson(url) {
-  const res = await fetch(url, { headers: HEADERS })
+  const res = await fetchWithRetry(url, { headers: HEADERS })
   if (res.status === 404) return null
   if (!res.ok) throw new Error(`Kitsu API: HTTP ${res.status}`)
   return res.json()
@@ -66,6 +67,10 @@ function toEntry(row, included, type) {
   entry.startedAt = parseDate(a.startedAt)
   entry.finishedAt = parseDate(a.finishedAt)
   entry.notes = a.notes || null
+  entry.format = mediaAttrs.subtype || null
+  entry.episodes = mediaAttrs.episodeCount ?? null
+  entry.chapters = mediaAttrs.chapterCount ?? null
+  entry.volumes = mediaAttrs.volumeCount ?? null
   return entry
 }
 

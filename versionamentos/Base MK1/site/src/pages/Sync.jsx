@@ -126,7 +126,9 @@ export default function Sync() {
       setPhase('done')
       setProgress('')
     } catch (e) {
-      setError(e.message || String(e))
+      setError(
+        `${e.message || String(e)} ${t('syncTryAgain')}`.trim()
+      )
       setPhase('error')
       setProgress('')
     }

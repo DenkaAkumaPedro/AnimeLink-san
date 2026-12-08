@@ -50,6 +50,7 @@
   "syncNeedTwoSites": "Ative pelo menos 2 sites para comparar.",
   "syncNeedUsername": "Preencha o nome de usuário do {site}.",
   "syncNetworkError": "Falha de rede ao consultar {site}. Verifique sua conexão e tente novamente.",
+  "syncTryAgain": "Tente novamente em instantes.",
   "syncFetching": "Buscando lista do {site} ({type})...",
   "syncFetchingCount": "{site} · {type}: {n} entradas",
   "syncMapping": "Resolvendo IDs do {site}...",

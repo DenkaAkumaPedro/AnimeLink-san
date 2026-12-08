@@ -382,14 +382,17 @@ function buildSummaryAoa(lists, cmp, report) {
     header([t('ssMetric'), t('ssValue')])
     aoa.push([t('syncIdentical'), r.identical ?? 0])
     const two = r.twoSite || {}
-    const twoParts = ['anilist+mal', 'anilist+kitsu', 'mal+kitsu']
-      .filter((p) => two[p])
-      .map((p) => `${p.split('+').map((s) => SHORT_SITE[s]).join('+')} ${two[p]}`)
-    if (twoParts.length) aoa.push([t('syncTwoSite'), twoParts.join(' · ')])
-    aoa.push([
-      t('syncOnlyIn'),
-      `AniList ${r.onlyIn.anilist.length} · MAL ${r.onlyIn.mal.length} · Kitsu ${r.onlyIn.kitsu.length}`,
+    const twoPairs = ['anilist+mal', 'anilist+kitsu', 'mal+kitsu']
+    header([
+      t('syncTwoSite'),
+      ...twoPairs.map((p) =>
+        p.split('+').map((s) => SHORT_SITE[s]).join('+')
+      ),
     ])
+    aoa.push(['', ...twoPairs.map((p) => two[p] ?? 0)])
+    const onlySites = ['anilist', 'mal', 'kitsu']
+    header([t('syncOnlyIn'), ...onlySites.map((s) => SHORT_SITE[s])])
+    aoa.push(['', ...onlySites.map((s) => r.onlyIn[s]?.length ?? 0)])
     aoa.push([t('syncStatusDiff'), r.statusDiff.length])
     aoa.push([t('syncProgressDiff'), r.progressDiff.length])
     aoa.push([t('syncScoreDiff'), r.scoreDiff.length])
@@ -467,13 +470,18 @@ function buildSectionsSheet(sections, headerFn, rowFn, widths) {
   const aoa = []
   const dividerRows = []
   const headerRows = []
+  const groupRows = []
   for (const sec of sections) {
     if (aoa.length > 0) aoa.push([], [])
     dividerRows.push(aoa.length)
     aoa.push([sec.title])
     headerRows.push(aoa.length)
     aoa.push(headerFn())
-    for (const it of sec.items) aoa.push(rowFn(it))
+    if (sec.items.length > 0) groupRows.push(headerRows[headerRows.length - 1])
+    for (const it of sec.items) {
+      groupRows.push(aoa.length)
+      aoa.push(rowFn(it))
+    }
   }
   if (sections.length === 0) {
     headerRows.push(0)
@@ -481,6 +489,9 @@ function buildSectionsSheet(sections, headerFn, rowFn, widths) {
   }
   const ws = XLSX.utils.aoa_to_sheet(aoa)
   styleSheet(ws, widths.length, dividerRows, headerRows, widths)
+  ws['!rows'] = ws['!rows'] || []
+  for (const r of groupRows) ws['!rows'][r] = { level: 1 }
+  ws['!outline'] = { above: true }
   return ws
 }
 

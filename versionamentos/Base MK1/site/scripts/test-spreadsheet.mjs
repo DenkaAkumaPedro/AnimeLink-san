@@ -193,10 +193,17 @@ try {
     'CSV: resumo com "Idêntico em todas as listas"',
     lines.includes('Idêntico em todas as listas;7')
   )
-  check('CSV: resumo com linha "Em 2 sites"', lines.includes('Em 2 sites;AniList+MAL 3'))
   check(
-    'CSV: resumo com "Só em 1 site"',
-    lines.some((l) => l.startsWith('Só em 1 site;AniList 1 · MAL 0 · Kitsu 0'))
+    'CSV: resumo com "Em 2 sites" em colunas (B–D)',
+    lines.includes('Em 2 sites;AniList+MAL;AniList+Kitsu;MAL+Kitsu') &&
+      lines.includes(';3;0;0'),
+    lines.find((l) => l.startsWith('Em 2 sites;')) || ''
+  )
+  check(
+    'CSV: resumo com "Só em 1 site" em colunas (B–D)',
+    lines.includes('Só em 1 site;AniList;MAL;Kitsu') &&
+      lines.includes(';1;0;0'),
+    lines.find((l) => l.startsWith('Só em 1 site;')) || ''
   )
   check(
     'CSV: resumo com bloco de não-iguais',
@@ -344,6 +351,16 @@ try {
     'XLSX: células do Resumo referenciam estilo',
     summaryXml.includes(' s="'),
     summaryXml.slice(0, 80)
+  )
+  const animeSheetXml = readZipEntry(zip, 'xl/worksheets/sheet2.xml')?.toString('utf8') || ''
+  check(
+    'XLSX: aba Anime com linhas recolhíveis (outlineLevel=1)',
+    animeSheetXml.includes('outlineLevel="1"'),
+    animeSheetXml.slice(0, 120)
+  )
+  check(
+    'XLSX: aba Anime com resumo acima (summaryBelow=0)',
+    animeSheetXml.includes('summaryBelow="0"')
   )
   check(
     'XLSX: aba de motivo tem as 8 colunas',
