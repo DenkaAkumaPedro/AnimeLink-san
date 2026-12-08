@@ -61,10 +61,29 @@
       entrada da biblioteca, bundle 404 e mapeamento inverso Kitsu→MAL
       errado + smoke test `site/scripts/test-sync.mjs` (anime e mangá
       OK, cobertura ≥ 93%)
-- [ ] Refazer o Teste 1 (AniList + Kitsu) no navegador — o de 06/12
-      ficou inválido (0 itens casando)
-- [ ] Teste com os 3 sites reais — requer `site/.env` com
-      `VITE_MAL_CLIENT_ID` + reiniciar `npm run dev`
+- [x] Teste 2 do usuário (07/12) — **válido** (AniList + Kitsu):
+      idênticas 129/144, diffs batendo — artefatos em `Testes/Teste 2\`
+      (refaz o que o Teste 1 não conseguiu)
+- [x] MAL operacional — `site/.env` criado com `VITE_MAL_CLIENT_ID`,
+      `mal.js` roda em Node (URL direta + fallback de env) e o teste
+      automatizado ganhou fase MAL: `node scripts/test-sync.mjs
+      DenkaAkumaPedro DenkaAkumaPedro DenkaAkumaPedro` — todos os
+      checks OK (anime MAL→AniList 99,4% · mangá 99,5%)
+- [x] Fix mangá MAL→AniList (0% → 99,5%) — ordem do `resolveIds`
+      reordenada + `test-sync.mjs` lê o `.env` sozinho
+- [x] Tutorial do client_id no site — colapsável "Como pegar o
+      client_id do MAL?" na tela Sync + aviso quando o build não tem
+      `VITE_MAL_CLIENT_ID`
+- [x] Planilha de conferência — CSV (BOM + `;`, resumo no topo + 1
+      linha por título com os 3 sites lado a lado) e XLSX (abas
+      Resumo/Anime/Mangá/Não igualáveis) + teste
+      `scripts/test-spreadsheet.mjs`
+- [x] Fix do `diff.csv` (colunas de valor vazias nas divergências) +
+      erro visível em todos os downloads
+- [ ] **Teste no navegador com os 3 sites** (AniList + MAL + Kitsu,
+      username `DenkaAkumaPedro`) — reiniciar `npm run dev` para o
+      Vite ler o `.env` + conferir planilhas `.csv`/`.xlsx` e `diff.csv`
+      → salvar em `Testes/Teste 3\`
 
 ### ⚪ Ambiente Android (adiado)
 

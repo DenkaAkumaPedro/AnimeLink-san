@@ -40,16 +40,23 @@ AniList client), created to test and develop new features:
 | 2026-12-06 | MAL CORS fix: Vite proxy `/mal-api` + error naming the site (commit `d504d7e9`) |
 | 2026-12-07 | ID mapping fix — 3 bugs: Kitsu provider stored the library-entry id instead of the media id, bundle 404 (`anime-list-reduced.json` does not exist) and reverse Kitsu→MAL lookup wrong |
 | 2026-12-07 | Sync smoke test — `site/scripts/test-sync.mjs` (Node): anime and manga matching, ID coverage ≥ 93% |
+| 2026-12-07 | User Test 2 (AniList + Kitsu) — **valid**: 129/144 identical, diffs matching — artifacts in `Base MK1\Testes\Teste 2\` |
+| 2026-12-07 | **MAL working** — `site/.env` with `VITE_MAL_CLIENT_ID`, `mal.js` runs in Node (direct URL + env), MAL phase in the test: anime MAL→AniList 99.4% · manga 99.5% |
+| 2026-12-07 | Manga MAL→AniList fix (0% → 99.5%) — `resolveIds` order reordered (Kitsu reverse lookup after the Kitsu id is resolved) |
+| 2026-12-07 | client_id tutorial **inside the site** — collapsible on the Sync screen + warning when `VITE_MAL_CLIENT_ID` is missing |
+| 2026-12-07 | Review spreadsheet — `animelink-planilha.csv` (BOM + `;`, summary on top) and `.xlsx` (Summary/Anime/Manga/Not equalizable sheets) via SheetJS + `scripts/test-spreadsheet.mjs` test |
+| 2026-12-07 | `diff.csv` fix (empty value columns) + visible error on all downloads (they used to fail silently) |
 
 ---
 
 ## What has NOT been done
 
-- **AniList/MAL/Kitsu sync**: code ready (stages 0–6 + CORS fix +
-  mapping fix), but **the 3-site test is still pending** (user must
-  create `.env` with `VITE_MAL_CLIENT_ID` and restart the dev server)
+- **Browser test with all 3 sites**: code and `.env` ready + Node
+  validation OK — still need to run it in the browser (restart
+  `npm run dev` so Vite reads the `.env`) and review the spreadsheets/diff
 - **Test 1 (Dec 6) is invalid**: it matched 0 items due to 3 mapping
-  bugs (fixed on Dec 7) — it must be **redone**
+  bugs (fixed on Dec 7) — **Test 2** (Dec 7) redoes the same scenario
+  successfully (AniList + Kitsu); the MAL scenario is still pending
 - No Kotlin/XML code modifications relative to upstream
   (only the new `values-pt/`)
 
@@ -72,22 +79,23 @@ Setup guide: `versionamentos\Beta MK0\preparação.txt`
 
 ## Immediate pending items (Base MK1)
 
-### Sync (code ready — tests pending)
+### Sync (code ready — browser test with 3 sites pending)
 
-**Where we left off:** test B (Dec 6) ran but was invalid (0 items
-matched) → 3 mapping bugs fixed on Dec 7 and validated with the smoke
-test (`node site/scripts/test-sync.mjs` — anime and manga OK). Still
-need to redo the browser test and validate all 3 sites together.
+**Where we left off:** Test 2 (Dec 7, AniList + Kitsu) validated the
+mapping fix in the browser; MAL was validated in Node the same day
+(`node site/scripts/test-sync.mjs DenkaAkumaPedro DenkaAkumaPedro
+DenkaAkumaPedro` — all checks OK). Still missing the **browser test
+with all 3 sites** + spreadsheet review.
 
-1. User creates `site/.env` with `VITE_MAL_CLIENT_ID`
-   (guide: `site/.env.example` · register: myanimelist.net/apiconfig)
-2. Restart `npm run dev` (Vite only reads `.env` on startup)
-3. **Redo Test 1** (AniList + Kitsu) in the browser — items should
-   match now (identical/diffs > 0) and save it to
-   `Base MK1\Testes\Teste 1\`
-4. Test with all 3 sites checked + real public usernames
-5. Fix any bugs found during testing
-6. Check the real-test box in `PLANO.md`
+1. Restart `npm run dev` (Vite only reads `.env` on startup — the
+   `site/.env` already exists with `VITE_MAL_CLIENT_ID`)
+2. **Test with all 3 sites checked** in the browser — username
+   `DenkaAkumaPedro` on all three — save artifacts to
+   `Base MK1\Testes\Teste 3\`
+3. On the Export tab: download `diff.csv`, `animelink-planilha.csv`
+   (open in Excel) and `.xlsx` (open the 4 sheets) and review the values
+4. Fix any bugs found during testing
+5. Check the real-test box in `PLANO.md`
 
 ### Android environment (deferred)
 

@@ -125,14 +125,14 @@ site/scripts/test-sync.mjs  # smoke test da camada de sync (Node, sem navegador)
 
 Ordem de resolução para cada entrada (`mapping.js`):
 
-1. **Kitsu → MAL/AniList**: endpoint reverso
-   `GET https://kitsu.io/api/edge/{anime|manga}/{kitsuId}/mappings`
-   — procura nas mappings da mídia os `externalSite`
-   `myanimelist/<tipo>` e `anilist/<tipo>`
-2. **MAL/AniList → Kitsu**: API pública
+1. **MAL/AniList → Kitsu**: API pública
    `GET https://kitsu.io/api/edge/mappings?filter[external_site]=<site>&filter[external_id]=<id>&include=item`
    - `external_site`: `myanimelist/anime`, `myanimelist/manga`,
      `anilist/anime`, `anilist/manga`
+2. **Kitsu → MAL/AniList** (se ainda faltar algum ID): endpoint reverso
+   `GET https://kitsu.io/api/edge/{anime|manga}/{kitsuId}/mappings`
+   — procura nas mappings da mídia os `externalSite`
+   `myanimelist/<tipo>` e `anilist/<tipo>`
 3. **Fallback**: bundle estático do repositório `Fribb/anime-lists`
    (`anime-list-mini.json` — tem `mal_id` / `anilist_id` / `kitsu_id`;
    **só anime**) — baixado 1× e cacheado em memória durante a sessão
@@ -155,6 +155,16 @@ O Teste 1 (06/12) casou **0** itens entre AniList e Kitsu por 3 bugs:
 
 Verificado por `node scripts/test-sync.mjs` (anime + mangá, cobertura
 ≥ 93% e itens casando nos dois lados).
+
+### Erro conhecido 2 — mangá sem AniList (corrigido em 2026-12-07)
+
+No Teste 3 a cobertura **MAL → AniList no mangá era 0%**: a ordem antiga
+só chamava o endpoint reverso quando o `kitsu_id` **já vinha na entrada**,
+mas entradas do MAL resolviam o Kitsu depois (passo 1) e nunca voltavam
+ao reverso — e o bundle só cobre anime. Reordenado: primeiro resolve
+MAL/AniList → Kitsu, depois Kitsu → MAL/AniList para completar o que
+falta. Mangá MAL → AniList subiu de **0% para 99,5%**
+(`node scripts/test-sync.mjs DenkaAkumaPedro DenkaAkumaPedro DenkaAkumaPedro`).
 
 ---
 
@@ -184,8 +194,23 @@ Onde importar:
 | AniList | Settings → Import → MyAnimeList |
 | Kitsu | https://kitsu.io/settings/imports |
 
-Bônus: `diff.csv` — uma linha por divergência
-(`tipo, id_mal, titulo, campo, anilist, mal, kitsu`) para revisão.
+Bônus para conferência:
+
+- `animelink-diff.csv` — uma linha por divergência
+  (`type, category, key, mal_id, title, field, anilist, mal, kitsu`);
+  colunas de valor vazias = site não divergente naquele campo
+- `animelink-planilha.csv` — **resumo no topo** (idênticas, diffs por
+  campo, só-em-1-site, sem mapeamento + contagem por site) e depois
+  **1 linha por título** com IDs e status/progresso/nota dos 3 sites
+  lado a lado + categoria (`Idêntico` / `Diferença (campos)` /
+  `Só em X` / `Sem mapeamento`). Separador `;` + BOM UTF-8 — abre no
+  Excel em português com duplo clique e acentos corretos
+- `animelink-planilha.xlsx` — mesmas informações em abas:
+  Resumo | Anime | Mangá | Não igualáveis (gerado com SheetJS, instalado
+  do CDN oficial `cdn.sheetjs.com` — a versão do npm tem CVEs sem correção)
+
+Falhas ao gerar/baixar qualquer arquivo aparecem na tela da aba Exportar
+(antes falhavam em silêncio).
 
 Limitações do import (levam à Etapa 6): import **não remove** entradas
 extras, pode não sobrescrever notas dependendo das opções do site, e
@@ -216,6 +241,19 @@ só carrega entradas com MAL ID.
 Registrar client_id: https://myanimelist.net/apiconfig (gratuito).
 O client_id do MAL é informação pública (não é segredo).
 
+A própria tela **Sincronizar** ensina: aviso vermelho quando o site foi
+compilado sem a variável + tutorial colapsável
+**"Como pegar o client_id do MAL?"** com o passo a passo do formulário
+do MAL (App type = `web`, Homepage = repositório, Purpose = `hobbyist`,
+Non-Commercial → Submit → Edit → copiar Client ID).
+
+Testes Node (não usam navegador):
+
+- `node scripts/test-sync.mjs <anilist> <kitsu> [mal]` — carrega
+  `site/.env` manualmente (Node não lê sozinho) e valida cobertura
+  e comparação com até 3 sites
+- `node scripts/test-spreadsheet.mjs` — valida CSV/BOM/colunas e o XLSX
+
 ### CORS e proxy (MAL)
 
 A API do MAL **não envia cabeçalhos CORS** — o navegador bloqueia
@@ -225,7 +263,8 @@ e o servidor do Vite repassa para `api.myanimelist.net` (mesmo origin,
 sem CORS).
 
 - `vite.config.js` → `server.proxy['/mal-api']`
-- `providers/mal.js` → `API_URL = '/mal-api/v2'`
+- `providers/mal.js` → `API_URL = '/mal-api/v2'` no navegador e
+  `https://api.myanimelist.net/v2` fora dele (Node/sem proxy)
 
 Em **produção** (site publicado) o proxy do Vite não existe — será
 necessário um backend mínimo ou Cloudflare Worker para repassar as
