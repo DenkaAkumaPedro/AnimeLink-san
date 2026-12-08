@@ -1,6 +1,6 @@
 # PROJECT PLAN
 
-> Updated: 2026-12-07
+> Updated: 2026-12-08
 > Rules: see `REGRAS.md` · Current state: see `ESTADO.md`
 
 ---
@@ -79,10 +79,19 @@
       test
 - [x] `diff.csv` fix (empty value columns on divergences) + visible
       error on all downloads
-- [ ] **Browser test with all 3 sites** (AniList + MAL + Kitsu,
-      username `DenkaAkumaPedro`) — restart `npm run dev` so Vite
-      reads the `.env` + review `.csv`/`.xlsx` spreadsheets and
-      `diff.csv` → save to `Testes/Teste 3\`
+- [x] **Browser test with all 3 sites** (Dec 7, user) — artifacts in
+      `Testes/Teste 3\` (AniList 2166 · MAL 1202 · Kitsu 1413)
+- [x] **Spreadsheet reformulated** (Dec 8) — layout with blank columns
+      between groups (Title, IDs, Status/Progress/Score per site), no
+      Type/Category; one sheet per category with the "Difference wins"
+      rule + one sheet per reason; styles (blue divider `4472C4`, light
+      header `D9E1F2`, fixed title width); CSV mirrors the XLSX; "In 2
+      sites" metric on the screen and file summaries; `xlsx-js-style`
+      (npm, dynamic import) replacing the CDN SheetJS;
+      `test-spreadsheet.mjs` rewritten (31 checks OK)
+- [ ] Review the **new** spreadsheet in the browser/Excel (download
+      `.csv`/`.xlsx` on the Export tab and open — styles, sheets and
+      the "In 2 sites" line)
 
 ### ⚪ Android environment (deferred)
 

@@ -1,6 +1,6 @@
 # PROJECT STATE
 
-> Updated: 2026-12-07
+> Updated: 2026-12-08
 > Active MK: **Base MK1** (list sync + Android environment)
 > Beta MK0: **FROZEN** (tag `mk0-beta`, read-only)
 
@@ -46,17 +46,17 @@ AniList client), created to test and develop new features:
 | 2026-12-07 | client_id tutorial **inside the site** — collapsible on the Sync screen + warning when `VITE_MAL_CLIENT_ID` is missing |
 | 2026-12-07 | Review spreadsheet — `animelink-planilha.csv` (BOM + `;`, summary on top) and `.xlsx` (Summary/Anime/Manga/Not equalizable sheets) via SheetJS + `scripts/test-spreadsheet.mjs` test |
 | 2026-12-07 | `diff.csv` fix (empty value columns) + visible error on all downloads (they used to fail silently) |
+| 2026-12-07 | **User Test 3 (3 sites)** executed — artifacts in `Base MK1\Testes\Teste 3\` (AniList 2166 · MAL 1202 · Kitsu 1413; identical anime 304 · manga 34) |
+| 2026-12-08 | **Spreadsheet reformulated** — layout with blank columns between groups (Title, IDs, Status/Progress/Score per site), no Type/Category; one sheet per category ("Difference wins") + one sheet per reason; styles (blue divider, light header, fixed title width); CSV mirrors the XLSX; new **"In 2 sites"** metric on the screen and file summaries; `xlsx-js-style` (npm, dynamic import) replaced the CDN SheetJS; `scripts/test-spreadsheet.mjs` rewritten (31 checks OK) |
 
 ---
 
 ## What has NOT been done
 
-- **Browser test with all 3 sites**: code and `.env` ready + Node
-  validation OK — still need to run it in the browser (restart
-  `npm run dev` so Vite reads the `.env`) and review the spreadsheets/diff
-- **Test 1 (Dec 6) is invalid**: it matched 0 items due to 3 mapping
-  bugs (fixed on Dec 7) — **Test 2** (Dec 7) redoes the same scenario
-  successfully (AniList + Kitsu); the MAL scenario is still pending
+- **New spreadsheet not yet reviewed in the browser**: the Dec 8
+  rework passed all automated tests and the build — still need to
+  download `.csv`/`.xlsx` on the Export tab and open them to check
+  styles/sheets
 - No Kotlin/XML code modifications relative to upstream
   (only the new `values-pt/`)
 
@@ -79,23 +79,23 @@ Setup guide: `versionamentos\Beta MK0\preparação.txt`
 
 ## Immediate pending items (Base MK1)
 
-### Sync (code ready — browser test with 3 sites pending)
+### Sync (3-site test done — new spreadsheet review pending)
 
-**Where we left off:** Test 2 (Dec 7, AniList + Kitsu) validated the
-mapping fix in the browser; MAL was validated in Node the same day
-(`node site/scripts/test-sync.mjs DenkaAkumaPedro DenkaAkumaPedro
-DenkaAkumaPedro` — all checks OK). Still missing the **browser test
-with all 3 sites** + spreadsheet review.
+**Where we left off:** **Test 3** (Dec 7, run by the user) executed on
+all 3 sites (`DenkaAkumaPedro` on all three) and the numbers add up —
+artifacts in `Base MK1\Testes\Teste 3\`. On Dec 8 the spreadsheet was
+reformulated (layout + styles + per-category/per-reason sheets + "In
+2 sites" metric) and every automated test passed. Still need to check
+the new file in the browser/Excel.
 
 1. Restart `npm run dev` (Vite only reads `.env` on startup — the
    `site/.env` already exists with `VITE_MAL_CLIENT_ID`)
-2. **Test with all 3 sites checked** in the browser — username
-   `DenkaAkumaPedro` on all three — save artifacts to
-   `Base MK1\Testes\Teste 3\`
-3. On the Export tab: download `diff.csv`, `animelink-planilha.csv`
-   (open in Excel) and `.xlsx` (open the 4 sheets) and review the values
-4. Fix any bugs found during testing
-5. Check the real-test box in `PLANO.md`
+2. On the Export tab: download `animelink-planilha.csv` and
+   `animelink-planilha.xlsx` — open in Excel and check Summary,
+   per-category sheets (blue divider) and per-reason sheets
+3. Check the "In 2 sites: …" line in the on-screen summary
+4. Fix any bugs found
+5. Check the review box in `PLANO.md`
 
 ### Android environment (deferred)
 

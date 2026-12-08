@@ -1,6 +1,6 @@
 # PLANO DO PROJETO
 
-> Atualizado em: 2026-12-07
+> Atualizado em: 2026-12-08
 > Regras: ver `REGRAS.md` · Estado atual: ver `ESTADO.md`
 
 ---
@@ -80,10 +80,20 @@
       `scripts/test-spreadsheet.mjs`
 - [x] Fix do `diff.csv` (colunas de valor vazias nas divergências) +
       erro visível em todos os downloads
-- [ ] **Teste no navegador com os 3 sites** (AniList + MAL + Kitsu,
-      username `DenkaAkumaPedro`) — reiniciar `npm run dev` para o
-      Vite ler o `.env` + conferir planilhas `.csv`/`.xlsx` e `diff.csv`
-      → salvar em `Testes/Teste 3\`
+- [x] **Teste no navegador com os 3 sites** (07/12, usuário) —
+      artefatos em `Testes/Teste 3\` (AniList 2166 · MAL 1202 ·
+      Kitsu 1413)
+- [x] **Planilha reformulada** (08/12) — layout com colunas em
+      branco entre grupos (Título, IDs, Status/Progresso/Nota por
+      site), sem Tipo/Categoria; abas por categoria com regra
+      "Diferença vence" + uma aba por motivo; estilos (divisor azul
+      `4472C4`, cabeçalho `D9E1F2`, largura do título); CSV espelho
+      do XLSX; métrica **"Em 2 sites"** no resumo da tela e dos
+      arquivos; `xlsx-js-style` (npm, import dinâmico) no lugar do
+      SheetJS do CDN; `test-spreadsheet.mjs` reescrito (31 checks OK)
+- [ ] Conferir a **nova** planilha no navegador/Excel (baixar
+      `.csv`/`.xlsx` na aba Exportar e abrir — estilos, abas e linha
+      "Em 2 sites")
 
 ### ⚪ Ambiente Android (adiado)
 

@@ -173,11 +173,17 @@ DenkaAkumaPedro`).
 ## 7. Comparison (Stage 4)
 
 - Anchor: **MAL ID** when present; else AniList; else Kitsu
-- Output categories:
+- Output categories (exclusive partition per group):
   - `onlyIn: { anilist, mal, kitsu }` — present on only 1 site
   - `statusDiff` / `progressDiff` / `scoreDiff` — values per site
-  - `identical` — count
+    (an item with diverging fields does **not** count as "in 2 sites")
+  - `identical` — present on **every** active site with a non-empty
+    list **and** with all fields equal
+  - `twoSite` — count per pair (`anilist+mal`, `anilist+kitsu`,
+    `mal+kitsu`) of items present on exactly 2 sites **and** with equal
+    fields (the diverging ones stay in `diff`)
   - `unmapped` — no shared ID (→ Stage 6)
+- `activeCount` = sites with a non-empty list (mirrors `compareLists`)
 
 ---
 
@@ -201,16 +207,26 @@ Bonus for review:
 - `animelink-diff.csv` — one row per divergence
   (`type, category, key, mal_id, title, field, anilist, mal, kitsu`);
   empty value columns = site does not diverge on that field
-- `animelink-planilha.csv` — **summary on top** (identical, diffs per
-  field, only-in-1-site, unmapped + per-site counts) followed by
-  **one row per title** with IDs and status/progress/score of all 3
-  sites side by side + category (`Identical` / `Difference (fields)` /
-  `Only in X` / `Unmapped`). Separator `;` + UTF-8 BOM — double-click
-  opens in Excel with correct accents
-- `animelink-planilha.xlsx` — same data in sheets:
-  Summary | Anime | Manga | Not equalizable (generated with SheetJS,
-  installed from the official `cdn.sheetjs.com` CDN — the npm version
-  has unpatched CVEs)
+- `animelink-planilha.csv` and `animelink-planilha.xlsx` — **same
+  format in both** (the CSV mirrors the XLSX sheets), separator `;` +
+  UTF-8 BOM in the CSV (double-click opens in pt-BR Excel):
+  1. **Summary** — totals per source (total/anime/manga) + count per
+     category (Identical on all sites · In 2 sites · Only in 1 site ·
+     Difference (fields) · Unmapped) + non-equalizable block by reason
+  2. **Anime / Manga** — one row per title with title column, IDs
+     (MAL, AniList, Kitsu) and Status/Progress/Score **per site**
+     (columns split by blank columns); no Type/Category
+  3. **One sheet per category** in order: Identical on all sites ·
+     Difference (fields) · In 2 sites · Only in 1 site · Unmapped —
+     section divider with background color on top (the CSV uses the
+     same section as a row divider)
+  4. **One sheet per reason** for non-equalizable items (replaces the
+     old aggregated "Not equalizable" sheet)
+- XLSX styles: `xlsx-js-style` (SheetJS with style support, official
+  npm package — the CDN `xlsx` was removed). Dividers with blue
+  background `4472C4` + white bold font, headers with `D9E1F2`
+  background, fixed title column width. Loaded on demand (dynamic
+  import) so it does not bloat the initial bundle
 
 Any failure while generating/downloading a file is shown on the Export
 tab (it used to fail silently).

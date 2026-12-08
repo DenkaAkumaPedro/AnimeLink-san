@@ -171,11 +171,17 @@ falta. Mangá MAL → AniList subiu de **0% para 99,5%**
 ## 7. Comparação (Etapa 4)
 
 - Âncora: **MAL ID** quando existe; senão AniList; senão Kitsu
-- Categorias de saída:
+- Categorias de saída (partição exclusiva por grupo):
   - `onlyIn: { anilist, mal, kitsu }` — presente só em 1 site
   - `statusDiff` / `progressDiff` / `scoreDiff` — valores por site
-  - `identical` — contagem
+    (um item com campos divergentes **não** conta como "em 2 sites")
+  - `identical` — presente em **todos** os sites ativos com a lista
+    não-vazia **e** com todos os campos iguais
+  - `twoSite` — contagem por par (`anilist+mal`, `anilist+kitsu`,
+    `mal+kitsu`) de itens presentes em exatamente 2 sites **e** com os
+    campos iguais (os divergentes ficam em `diff`)
   - `unmapped` — sem ID em comum (→ Etapa 6)
+- `activeCount` = sites com lista não-vazia (espelha `compareLists`)
 
 ---
 
@@ -199,15 +205,27 @@ Bônus para conferência:
 - `animelink-diff.csv` — uma linha por divergência
   (`type, category, key, mal_id, title, field, anilist, mal, kitsu`);
   colunas de valor vazias = site não divergente naquele campo
-- `animelink-planilha.csv` — **resumo no topo** (idênticas, diffs por
-  campo, só-em-1-site, sem mapeamento + contagem por site) e depois
-  **1 linha por título** com IDs e status/progresso/nota dos 3 sites
-  lado a lado + categoria (`Idêntico` / `Diferença (campos)` /
-  `Só em X` / `Sem mapeamento`). Separador `;` + BOM UTF-8 — abre no
-  Excel em português com duplo clique e acentos corretos
-- `animelink-planilha.xlsx` — mesmas informações em abas:
-  Resumo | Anime | Mangá | Não igualáveis (gerado com SheetJS, instalado
-  do CDN oficial `cdn.sheetjs.com` — a versão do npm tem CVEs sem correção)
+- `animelink-planilha.csv` e `animelink-planilha.xlsx` — **mesmo
+  formato nos dois** (o CSV espelha as abas do XLSX), separador `;` +
+  BOM UTF-8 no CSV (abre no Excel pt-BR com duplo clique):
+  1. **Resumo** — totais por fonte (total/anime/mangá) + contagem por
+     categoria (Idêntico em todas as listas · Em 2 sites · Só em 1
+     site · Diferença (campos) · Sem mapeamento) + bloco de não-iguais
+     por motivo
+  2. **Anime / Mangá** — 1 linha por título com coluna de título,
+     IDs (MAL, AniList, Kitsu) e Status/Progresso/Nota **por site**
+     (colunas separadas por colunas em branco); sem Tipo/Categoria
+  3. **Uma aba por categoria** na ordem: Idêntico em todas as listas ·
+     Diferença (campos) · Em 2 sites · Só em 1 site · Sem mapeamento —
+     seção com divisor de cor no topo (o CSV usa a mesma seção como
+     divisor de linha)
+  4. **Uma aba por motivo** dos itens não igualáveis (substitui a
+     antiga aba "Não igualáveis" agregada)
+- Estilos do XLSX: `xlsx-js-style` (SheetJS com suporte a estilos,
+  npm oficial — o `xlsx` do CDN foi removido). Divisores com fundo
+  azul `4472C4` + fonte branca em negrito, cabeçalhos com fundo
+  `D9E1F2`, coluna do título com largura fixa. Carregado sob demanda
+  (import dinâmico) para não pesar no bundle inicial
 
 Falhas ao gerar/baixar qualquer arquivo aparecem na tela da aba Exportar
 (antes falhavam em silêncio).
