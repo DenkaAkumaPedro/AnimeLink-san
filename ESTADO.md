@@ -50,14 +50,17 @@ funcionalidades:
 | 2026-12-07 | Fix do `diff.csv` (colunas de valor vazias) + erro visível em todos os downloads (antes falhavam em silêncio) |
 | 2026-12-07 | **Teste 3 do usuário (3 sites)** executado — artefatos em `Base MK1\Testes\Teste 3\` (AniList 2166 · MAL 1202 · Kitsu 1413; idênticas anime 304 · mangá 34) |
 | 2026-12-08 | **Planilha reformulada** — layout com colunas em branco entre grupos (Título, IDs, Status/Progresso/Nota por site), sem Tipo/Categoria; abas por categoria ("Diferença vence") + uma aba por motivo; estilos (divisor azul, cabeçalho claro, largura do título); CSV espelho do XLSX; nova métrica **"Em 2 sites"** no resumo da tela e dos arquivos; `xlsx-js-style` (npm, import dinâmico) substituiu o SheetJS do CDN; `scripts/test-spreadsheet.mjs` reescrito (31 checks OK) |
+| 2026-12-08 | **Lote 2 (08/12)** — retry automático (3 tentativas, backoff) nos 3 providers via novo `httpRetry.js` + aviso "Tente novamente em instantes." em qualquer erro da sync; **Resumo da planilha em colunas** ("Em 2 sites"/"Só em 1 site" = 2 linhas, contagens em B–D sempre com `?? 0`); **abas do XLSX recolhíveis** (`outlineLevel=1` + resumo acima); **XML do MAL corrigido para o formato oficial do export** — `my_status` por palavra (não número), datas `0000-00-00`, tags `manga_mangadb_id`/`manga_title`, `<myinfo>` oficial, tags que faltavam (`my_id`, `my_comments`, `my_times_watched`, `my_rewatching`…), `series_type`/`series_episodes` preenchidos quando conhecidos (3 providers passam a buscar `format`/totais) — causa provável do import "Total Entries Added: 0"; testes: `test-spreadsheet.mjs` 33 OK, novo `scripts/test-malxml.mjs` 30 OK, `test-sync.mjs` OK, build OK |
 
 ---
 
 ## O que NÃO foi feito
 
-- **Nova planilha ainda não foi conferida no navegador**: a reformulação
-  de 08/12 passou nos testes automatizados e no build — falta baixar
-  `.csv`/`.xlsx` na aba Exportar e abrir para conferir os estilos/abas
+- **Planilha nova e XML novo ainda não foram conferidos no navegador**:
+  o lote de 08/12 passou nos testes automatizados e no build — falta
+  baixar `.csv`/`.xlsx` e `.xml` na aba Exportar e abrir (ver Teste 5)
+- **Import do MAL ainda não foi refeito pelo usuário** com o XML
+  corrigido (o "Total Entries Added: 0" era do formato antigo)
 - Nenhuma modificação no código Kotlin/XML do app em relação ao upstream
   (só o novo `values-pt/`)
 
@@ -80,23 +83,29 @@ Guia de instalação: `versionamentos\Beta MK0\preparação.txt`
 
 ## Pendências imediatas (Base MK1)
 
-### Sincronização (teste com 3 sites feito — falta conferir a planilha nova)
+### Sincronização — Teste 5 (próximo passo)
 
-**Onde parou:** O **Teste 3** (07/12, usuário) rodou nos 3 sites
-(`DenkaAkumaPedro` nos três) e os números batem — artefatos em
-`Base MK1\Testes\Teste 3\`. Em 08/12 a planilha foi reformulada
-(layout + estilos + abas por categoria/motivo + métrica "Em 2 sites")
-e todos os testes automatizados passaram. Falta conferir o arquivo
-novo no navegador/Excel.
+**Onde parou:** Em 08/12 foi feito o lote 2 — retry nos 3 sites +
+aviso de "Tente novamente em instantes.", Resumo em colunas, abas do
+XLSX recolhíveis e **XML no formato oficial do MAL** (correção do
+"Total Entries Added: 0"). Tudo passou nos testes automatizados
+(`test-spreadsheet` 33 OK · `test-malxml` 30 OK · `test-sync` OK) e no
+build. Falta o teste manual (Teste 5):
 
 1. Reiniciar `npm run dev` (o Vite só lê `.env` ao iniciar — o
    `site/.env` já existe com o `VITE_MAL_CLIENT_ID`)
-2. Na aba Exportar: baixar `animelink-planilha.csv` e
-   `animelink-planilha.xlsx` — abrir no Excel e conferir Resumo,
-   abas por categoria (divisor azul) e abas por motivo
-3. Conferir a linha "Em 2 sites: …" no resumo da tela
-4. Corrigir bugs que aparecerem
-5. Marcar o checkbox da conferência no `PLANO.md`
+2. Rodar a sync com os 3 sites (`DenkaAkumaPedro` nos três)
+3. Aba Exportar: baixar `animelink-planilha.csv` e `.xlsx` — conferir
+   no Excel o **Resumo em colunas** ("Em 2 sites" e "Só em 1 site" com
+   contagens em B–D) e as **abas recolhíveis** (seta +/- à esquerda)
+4. Baixar `animelink-anime.xml` e `animelink-manga.xml` → importar no
+   MAL (https://myanimelist.net/import.php) com a opção
+   **MyAnimeList Import** (nunca "AniDB Import") — o esperado é
+   "Total Entries Added" **> 0** (o valor 0 era do formato antigo)
+5. Conferir na lista do MAL se o número de entradas mudou
+6. Conferir na tela Sync que erros mostram "… Tente novamente em
+   instantes." ao final da mensagem
+7. Corrigir bugs que aparecerem e marcar os itens no `PLANO.md`
 
 ### Ambiente Android (adiado)
 

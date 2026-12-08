@@ -1,6 +1,6 @@
 # AnimeLink — List sync (AniList · MAL · Kitsu)
 
-> Architecture doc · Base MK1 · Updated 2026-12-06
+> Architecture doc · Base MK1 · Updated 2026-12-08
 > PT-BR version: `SINCRONIZACAO.md`
 
 ---
@@ -39,6 +39,7 @@ sites — a single generator can equalize any of them.
 ```
 site/src/sync/
   normalize.js          # common schema + status/score → normalized
+  httpRetry.js          # fetchWithRetry: 3 attempts for 5xx/408/429/network
   mapping.js            # cross-site IDs: Kitsu reverse /mappings → bundle
   compare.js            # comparison engine (Stage 4)
   report.js             # non-equalizable items + reason (Stage 6)
@@ -50,8 +51,16 @@ site/src/sync/
     mal.js              # Stage 2
     kitsu.js            # Stage 3
 site/src/pages/Sync.jsx # flow screen
-site/scripts/test-sync.mjs  # sync smoke test (Node, no browser)
+site/scripts/test-sync.mjs     # sync smoke test (Node)
+site/scripts/test-spreadsheet.mjs  # spreadsheet smoke test (Node)
+site/scripts/test-malxml.mjs    # MAL-format XML smoke test (Node)
 ```
+
+All 3 providers use `fetchWithRetry` (`httpRetry.js`): transient
+errors (HTTP 5xx/408/429 and network failure) retry up to 3 times with
+backoff before failing; 4xx errors (e.g. MAL's 401) return immediately
+for the caller to handle. Any final error shown on screen ends with
+"Try again in a few moments."
 
 ### How to add a new site (e.g. Anime-Planet)
 
@@ -82,6 +91,10 @@ site/scripts/test-sync.mjs  # sync smoke test (Node, no browser)
   startedAt: {y,m,d}|null,
   finishedAt: {y,m,d}|null,
   notes: string|null,
+  format: string|null,         // media type (TV, MOVIE, manga…)
+  episodes: number|null,       // total episodes (anime)
+  chapters: number|null,       // total chapters (manga)
+  volumes: number|null,        // total volumes (manga)
   source: 'anilist'|'mal'|'kitsu'
 }
 ```
@@ -109,15 +122,24 @@ site/scripts/test-sync.mjs  # sync smoke test (Node, no browser)
 | MAL | as-is (0–10) |
 | Kitsu | `ratingTwenty / 2` (2–20 → 1–10) |
 
-### Normalized status → MAL numeric (for XML)
+### Normalized status → MAL word (for XML)
 
-| Normalized | MAL my_status |
-|---|---|
-| watching / rewatching | 1 (Watching) |
-| completed | 2 (Completed) |
-| on_hold | 3 (On-Hold) |
-| dropped | 4 (Dropped) |
-| planning | 5 (Plan to Watch) |
+The official MAL export uses **words** in `my_status` (not numbers —
+the numeric format makes the importer discard the entries, producing
+"Total Entries Added: 0"):
+
+| Normalized | Anime `my_status` | Manga `my_status` |
+|---|---|---|
+| watching | Watching | Reading |
+| completed | Completed | Completed |
+| on_hold | On-Hold | On-Hold |
+| dropped | Dropped | Dropped |
+| planning | Plan to Watch | Plan to Read |
+| rewatching | Completed (+ `my_rewatching=1`) | Completed (+ `my_rereading=YES`) |
+
+`series_type` (anime only) gets the type in capital letters (`TV`,
+`Movie`, `OVA`…) from the provider's `format` (`AniList format` /
+`MAL media_type` / `Kitsu subtype`); empty when unknown.
 
 ---
 
@@ -194,11 +216,20 @@ Generated in the **official MAL export format** (XML):
 - `animelink-anime.xml` — anime
 - `animelink-manga.xml` — manga
 
+Format guarantees (aligned with the official export — see
+`mal-standard.md` and section 5): `my_status` as a **word**, dates
+`0000-00-00` when unknown, complete official tags (`my_id`,
+`my_comments`, `my_times_watched`, `my_rewatching`, `my_discuss`,
+`my_sns`, `update_on_import`…), manga with `manga_mangadb_id` /
+`manga_title` / `manga_volumes` / `manga_chapters` and `<myinfo>` with
+`user_export_type` + `user_total_*`. Entries without a MAL ID are
+left out.
+
 Where to import:
 
 | Site | Where |
 |---|---|
-| MAL | https://myanimelist.net/import.php |
+| MAL | https://myanimelist.net/import.php — **MyAnimeList Import** option (never "AniDB Import") |
 | AniList | Settings → Import → MyAnimeList |
 | Kitsu | https://kitsu.io/settings/imports |
 
@@ -212,16 +243,22 @@ Bonus for review:
   UTF-8 BOM in the CSV (double-click opens in pt-BR Excel):
   1. **Summary** — totals per source (total/anime/manga) + count per
      category (Identical on all sites · In 2 sites · Only in 1 site ·
-     Difference (fields) · Unmapped) + non-equalizable block by reason
+     Difference (fields) · Unmapped) + non-equalizable block by reason.
+     The **"In 2 sites"** and **"Only in 1 site"** metrics are 2 rows
+     each (label + site names / counts), with the counts in columns
+     **B–D** (always 3 columns; missing value → `0`)
   2. **Anime / Manga** — one row per title with title column, IDs
      (MAL, AniList, Kitsu) and Status/Progress/Score **per site**
      (columns split by blank columns); no Type/Category
   3. **One sheet per category** in order: Identical on all sites ·
      Difference (fields) · In 2 sites · Only in 1 site · Unmapped —
      section divider with background color on top (the CSV uses the
-     same section as a row divider)
+     same section as a row divider). Each section's rows are
+     **collapsible** in Excel (outline `level=1` with the summary above
+     — the +/- arrow on the left groups/collapses the section under
+     its divider)
   4. **One sheet per reason** for non-equalizable items (replaces the
-     old aggregated "Not equalizable" sheet)
+      old aggregated "Not equalizable" sheet)
 - XLSX styles: `xlsx-js-style` (SheetJS with style support, official
   npm package — the CDN `xlsx` was removed). Dividers with blue
   background `4472C4` + white bold font, headers with `D9E1F2`
@@ -271,8 +308,11 @@ Node tests (no browser):
 - `node scripts/test-sync.mjs <anilist> <kitsu> [mal]` — loads
   `site/.env` manually (Node does not read it on its own) and validates
   coverage/comparison with up to 3 sites
-- `node scripts/test-spreadsheet.mjs` — validates CSV/BOM/columns and
-  the XLSX
+- `node scripts/test-spreadsheet.mjs` — validates CSV/BOM/columns, the
+  XLSX (styles, sheets, outline) and the Summary in columns
+- `node scripts/test-malxml.mjs` — validates the generated XML against
+  the official MAL export format (word status, `0000-00-00` dates,
+  required tags, `<myinfo>`)
 
 ### CORS and proxy (MAL)
 

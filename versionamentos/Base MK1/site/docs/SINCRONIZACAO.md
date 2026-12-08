@@ -1,6 +1,6 @@
 # AnimeLink — Sincronização de listas (AniList · MAL · Kitsu)
 
-> Doc de arquitetura · Base MK1 · Atualizado em 2026-12-06
+> Doc de arquitetura · Base MK1 · Atualizado em 2026-12-08
 > Versão EN: `SINCRONIZACAO.EN.md`
 
 ---
@@ -39,6 +39,7 @@ origem. Sem backend: tudo roda no navegador.
 ```
 site/src/sync/
   normalize.js          # esquema comum + status/score → normalizado
+  httpRetry.js          # fetchWithRetry: 3 tentativas p/ 5xx/408/429/rede
   mapping.js            # IDs entre sites: Kitsu reverso /mappings → bundle
   compare.js            # motor de comparação (Etapa 4)
   report.js             # itens não igualáveis + motivo (Etapa 6)
@@ -50,8 +51,16 @@ site/src/sync/
     mal.js              # Etapa 2
     kitsu.js            # Etapa 3
 site/src/pages/Sync.jsx # tela do fluxo
-site/scripts/test-sync.mjs  # smoke test da camada de sync (Node, sem navegador)
+site/scripts/test-sync.mjs     # smoke test da camada de sync (Node)
+site/scripts/test-spreadsheet.mjs  # smoke test da planilha (Node)
+site/scripts/test-malxml.mjs    # smoke test do XML formato MAL (Node)
 ```
+
+Os 3 providers usam `fetchWithRetry` (`httpRetry.js`): erros
+transitórios (HTTP 5xx/408/429 e falha de rede) repetem até 3 vezes
+com backoff antes de falhar; erros 4xx (ex.: 401 do MAL) voltam
+imediatamente para o chamador tratar. Qualquer erro final exibido na
+tela termina com "Tente novamente em instantes."
 
 ### Como adicionar um site novo (ex.: Anime-Planet)
 
@@ -82,6 +91,10 @@ site/scripts/test-sync.mjs  # smoke test da camada de sync (Node, sem navegador)
   startedAt: {y,m,d}|null,
   finishedAt: {y,m,d}|null,
   notes: string|null,
+  format: string|null,         // tipo da mídia (TV, MOVIE, manga…)
+  episodes: number|null,       // total de episódios (anime)
+  chapters: number|null,       // total de capítulos (mangá)
+  volumes: number|null,        // total de volumes (mangá)
   source: 'anilist'|'mal'|'kitsu'
 }
 ```
@@ -109,15 +122,24 @@ site/scripts/test-sync.mjs  # smoke test da camada de sync (Node, sem navegador)
 | MAL | direto (0–10) |
 | Kitsu | `ratingTwenty / 2` (2–20 → 1–10) |
 
-### Status normalizado → numérico MAL (para XML)
+### Status normalizado → palavra MAL (para XML)
 
-| Normalizado | MAL my_status |
-|---|---|
-| watching / rewatching | 1 (Watching) |
-| completed | 2 (Completed) |
-| on_hold | 3 (On-Hold) |
-| dropped | 4 (Dropped) |
-| planning | 5 (Plan to Watch) |
+O export oficial do MAL usa **palavras** em `my_status` (não números —
+o formato numérico faz o importador descartar as entradas, gerando
+"Total Entries Added: 0"):
+
+| Normalizado | Anime `my_status` | Mangá `my_status` |
+|---|---|---|
+| watching | Watching | Reading |
+| completed | Completed | Completed |
+| on_hold | On-Hold | On-Hold |
+| dropped | Dropped | Dropped |
+| planning | Plan to Watch | Plan to Read |
+| rewatching | Completed (+ `my_rewatching=1`) | Completed (+ `my_rereading=YES`) |
+
+`series_type` (só anime) recebe o tipo em maiúsculas (`TV`, `Movie`,
+`OVA`…) a partir do `format` do provider (`AniList format` /
+`MAL media_type` / `Kitsu subtype`); vazio quando desconhecido.
 
 ---
 
@@ -192,11 +214,19 @@ Gerados no **formato oficial de export do MAL** (XML):
 - `animelink-anime.xml` — anime
 - `animelink-manga.xml` — manga
 
+Garantias do formato (alinhadas ao export oficial — ver
+`mal-standard.md` e a seção 5): `my_status` por **palavra**, datas
+`0000-00-00` quando desconhecidas, tags oficiais completas (`my_id`,
+`my_comments`, `my_times_watched`, `my_rewatching`, `my_discuss`,
+`my_sns`, `update_on_import`…), mangá com `manga_mangadb_id` /
+`manga_title` / `manga_volumes` / `manga_chapters` e `<myinfo>` com
+`user_export_type` + `user_total_*`. Entradas sem MAL ID ficam de fora.
+
 Onde importar:
 
 | Site | Onde |
 |---|---|
-| MAL | https://myanimelist.net/import.php |
+| MAL | https://myanimelist.net/import.php — opção **MyAnimeList Import** (nunca "AniDB Import") |
 | AniList | Settings → Import → MyAnimeList |
 | Kitsu | https://kitsu.io/settings/imports |
 
@@ -211,16 +241,20 @@ Bônus para conferência:
   1. **Resumo** — totais por fonte (total/anime/mangá) + contagem por
      categoria (Idêntico em todas as listas · Em 2 sites · Só em 1
      site · Diferença (campos) · Sem mapeamento) + bloco de não-iguais
-     por motivo
+     por motivo. As métricas **"Em 2 sites"** e **"Só em 1 site"** são
+     2 linhas cada (rótulo + nomes dos sites / contagens), com as
+     contagens nas colunas **B–D** (sempre 3 colunas; sem valor → `0`)
   2. **Anime / Mangá** — 1 linha por título com coluna de título,
      IDs (MAL, AniList, Kitsu) e Status/Progresso/Nota **por site**
      (colunas separadas por colunas em branco); sem Tipo/Categoria
   3. **Uma aba por categoria** na ordem: Idêntico em todas as listas ·
      Diferença (campos) · Em 2 sites · Só em 1 site · Sem mapeamento —
      seção com divisor de cor no topo (o CSV usa a mesma seção como
-     divisor de linha)
+     divisor de linha). As linhas de cada seção ficam **recolhíveis**
+     no Excel (outline `level=1` com resumo acima — seta +/- à
+     esquerda agrupa/collapse a seção sob o divisor)
   4. **Uma aba por motivo** dos itens não igualáveis (substitui a
-     antiga aba "Não igualáveis" agregada)
+      antiga aba "Não igualáveis" agregada)
 - Estilos do XLSX: `xlsx-js-style` (SheetJS com suporte a estilos,
   npm oficial — o `xlsx` do CDN foi removido). Divisores com fundo
   azul `4472C4` + fonte branca em negrito, cabeçalhos com fundo
@@ -270,7 +304,11 @@ Testes Node (não usam navegador):
 - `node scripts/test-sync.mjs <anilist> <kitsu> [mal]` — carrega
   `site/.env` manualmente (Node não lê sozinho) e valida cobertura
   e comparação com até 3 sites
-- `node scripts/test-spreadsheet.mjs` — valida CSV/BOM/colunas e o XLSX
+- `node scripts/test-spreadsheet.mjs` — valida CSV/BOM/colunas, o XLSX
+  (estilos, abas, outline) e o Resumo em colunas
+- `node scripts/test-malxml.mjs` — valida o XML gerado contra o
+  formato oficial do export MAL (status por palavra, datas
+  `0000-00-00`, tags obrigatórias, `<myinfo>`)
 
 ### CORS e proxy (MAL)
 

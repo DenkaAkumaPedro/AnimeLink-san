@@ -91,9 +91,28 @@
       do XLSX; métrica **"Em 2 sites"** no resumo da tela e dos
       arquivos; `xlsx-js-style` (npm, import dinâmico) no lugar do
       SheetJS do CDN; `test-spreadsheet.mjs` reescrito (31 checks OK)
-- [ ] Conferir a **nova** planilha no navegador/Excel (baixar
-      `.csv`/`.xlsx` na aba Exportar e abrir — estilos, abas e linha
-      "Em 2 sites")
+- [x] **Retry + aviso de erro** (08/12) — `httpRetry.js` (3 tentativas
+      com backoff para 5xx/408/429/falha de rede) nos 3 providers +
+      "Tente novamente em instantes." (`syncTryAgain`) ao final de
+      qualquer erro da sync
+- [x] **Resumo em colunas** (08/12) — "Em 2 sites" e "Só em 1 site"
+      viram 2 linhas (cabeçalho + contagens) nas colunas B–D, sempre 3
+      colunas com `?? 0`
+- [x] **Abas do XLSX recolhíveis** (08/12) — `outlineLevel=1` nas
+      linhas de cada seção + resumo acima (`summaryBelow=0`) em todas
+      as abas de seção
+- [x] **XML do MAL no formato oficial** (08/12) — `my_status` por
+      palavra (não número), datas `0000-00-00`, tags
+      `manga_mangadb_id`/`manga_title`, `<myinfo>` oficial, tags que
+      faltavam (`my_id`, `my_comments`, `my_times_watched`,
+      `my_rewatching`…), `series_type`/`series_episodes` preenchidos
+      quando conhecidos (providers agora buscam `format`/totais);
+      causa provável do import "Total Entries Added: 0" + novo
+      `scripts/test-malxml.mjs` (30 checks OK)
+- [ ] **Teste 5 do usuário** (3 sites) — conferir a planilha nova no
+      Excel (Resumo em colunas + abas recolhíveis) e importar o XML no
+      MAL com a opção **MyAnimeList Import** validando "Total Entries
+      Added" > 0 (ver passo a passo no `ESTADO.md`)
 
 ### ⚪ Ambiente Android (adiado)
 

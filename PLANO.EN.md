@@ -89,9 +89,28 @@
       sites" metric on the screen and file summaries; `xlsx-js-style`
       (npm, dynamic import) replacing the CDN SheetJS;
       `test-spreadsheet.mjs` rewritten (31 checks OK)
-- [ ] Review the **new** spreadsheet in the browser/Excel (download
-      `.csv`/`.xlsx` on the Export tab and open — styles, sheets and
-      the "In 2 sites" line)
+- [x] **Retry + error notice** (Dec 8) — `httpRetry.js` (3 attempts
+      with backoff for 5xx/408/429/network failure) on all 3 providers
+      + "Try again in a few moments." (`syncTryAgain`) at the end of
+      any sync error
+- [x] **Summary in columns** (Dec 8) — "In 2 sites" and "Only in 1
+      site" became 2 rows (header + counts) in columns B–D, always 3
+      columns with `?? 0`
+- [x] **Collapsible XLSX sheets** (Dec 8) — `outlineLevel=1` on each
+      section's rows + summary above (`summaryBelow=0`) on all section
+      sheets
+- [x] **MAL XML in the official format** (Dec 8) — `my_status` as a
+      word (not a number), dates `0000-00-00`, tags
+      `manga_mangadb_id`/`manga_title`, official `<myinfo>`, missing
+      tags (`my_id`, `my_comments`, `my_times_watched`,
+      `my_rewatching`…), `series_type`/`series_episodes` filled when
+      known (providers now fetch `format`/totals); likely cause of the
+      import "Total Entries Added: 0" + new
+      `scripts/test-malxml.mjs` (30 checks OK)
+- [ ] **User Test 5** (3 sites) — check the new spreadsheet in Excel
+      (Summary in columns + collapsible sheets) and import the XML into
+      MAL with the **MyAnimeList Import** option validating "Total
+      Entries Added" > 0 (step-by-step in `ESTADO.md`)
 
 ### ⚪ Android environment (deferred)
 
